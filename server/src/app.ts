@@ -4,6 +4,8 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./lib/errors.js";
 import menuRoutes from "./routes/menu.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import profileRoutes from "./routes/profile.routes.js";
 
 export function createApp() {
   const app = express();
@@ -16,6 +18,8 @@ export function createApp() {
     res.json({ ok: true, service: "mealsync-api" });
   });
   app.use("/api/menu", menuRoutes);
+  app.use("/api/auth", authRoutes);
+  app.use("/api/profile", profileRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

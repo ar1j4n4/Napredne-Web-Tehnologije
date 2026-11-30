@@ -7,9 +7,23 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+type ApiRequestOptions = Omit<RequestInit, "body"> & {
+  body?: unknown;
+  token?: string | null;
+};
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const { body, token, headers: suppliedHeaders, ...requestOptions } = options;
+  const headers = new Headers(suppliedHeaders);
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
   try {
-    const response = await fetch(`${API_URL}${path}`);
+    const response = await fetch(`${API_URL}${path}`, {
+      ...requestOptions,
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
     const data = await response.json().catch(() => null);
     if (!response.ok) {
       throw new ApiError(
@@ -23,4 +37,16 @@ export async function apiGet<T>(path: string): Promise<T> {
     if (error instanceof ApiError) throw error;
     throw new ApiError("NETWORK_ERROR", "Nije moguće povezati se s poslužiteljem.", 0);
   }
+}
+
+export function apiGet<T>(path: string, token?: string | null): Promise<T> {
+  return apiRequest<T>(path, { method: "GET", token });
+}
+
+export function apiPost<T>(path: string, body: unknown): Promise<T> {
+  return apiRequest<T>(path, { method: "POST", body });
+}
+
+export function apiPatch<T>(path: string, body: unknown, token: string): Promise<T> {
+  return apiRequest<T>(path, { method: "PATCH", body, token });
 }

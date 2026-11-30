@@ -9,8 +9,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "2.6.1",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "react-redux": "9.2.0",
+    "react-router-dom": "7.4.0"
   },
   "devDependencies": {
     "@types/node": "22.14.0",

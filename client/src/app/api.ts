@@ -50,3 +50,9 @@ export function apiPost<T>(path: string, body: unknown): Promise<T> {
 export function apiPatch<T>(path: string, body: unknown, token: string): Promise<T> {
   return apiRequest<T>(path, { method: "PATCH", body, token });
 }
+
+export function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const { body, ...rest } = options;
+  const token = window.localStorage.getItem('mealsync.auth.token');
+  return apiRequest<T>('/api' + path, { ...rest, token, ...(body == null ? {} : { body: typeof body === 'string' ? JSON.parse(body) : body }) });
+}

@@ -4,9 +4,9 @@ import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { restoreSession } from "../features/auth/authSlice";
 import { ROLE_HOME_PATH, type UserRole } from "../features/auth/types";
 
-type ProtectedRouteProps = PropsWithChildren<{ allowedRoles?: UserRole[] }>;
+type ProtectedRouteProps = PropsWithChildren<{ allowedRoles?: UserRole[]; roles?: UserRole[] }>;
 
-export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+export default function ProtectedRoute({ children, allowedRoles, roles }: ProtectedRouteProps) {
   const dispatch = useAppDispatch();
   const location = useLocation();
   const { status, user, error } = useAppSelector((state) => state.auth);
@@ -23,6 +23,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
     );
   }
   if (status !== "authenticated" || !user) return <Navigate to="/login" replace state={{ from: location }} />;
-  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to={ROLE_HOME_PATH[user.role]} replace />;
+  const permittedRoles = allowedRoles ?? roles;
+  if (permittedRoles && !permittedRoles.includes(user.role)) return <Navigate to={ROLE_HOME_PATH[user.role]} replace />;
   return children;
 }

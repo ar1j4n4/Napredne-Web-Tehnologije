@@ -9,13 +9,14 @@ import profileRoutes from "./routes/profile.routes.js";
 import managerMeals from "./routes/manager.meals.routes.js";
 import managerRefs from "./routes/manager.refs.routes.js";
 import managerSlots from "./routes/manager.slots.routes.js";
+import orders from "./routes/orders.routes.js";
+import pickup from "./routes/pickup.routes.js";
 
 export function createApp() {
   const app = express();
   app.use(helmet({ contentSecurityPolicy: env.NODE_ENV === "production" ? undefined : false }));
   app.use(cors({ origin: env.CLIENT_URL }));
   app.use(express.json({ limit: "100kb" }));
-
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, service: "mealsync-api" });
   });
@@ -25,6 +26,8 @@ export function createApp() {
   app.use("/api/manager/meals", managerMeals);
   app.use("/api/manager", managerRefs);
   app.use("/api/manager/slots", managerSlots);
+  app.use("/api/pickup-slots", pickup);
+  app.use("/api/orders", orders);
 
   app.use(notFound);
   app.use(errorHandler);

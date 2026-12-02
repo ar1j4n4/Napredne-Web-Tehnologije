@@ -6,10 +6,12 @@ import { errorHandler, notFound } from "./lib/errors.js";
 import menuRoutes from "./routes/menu.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
+import managerMeals from "./routes/manager.meals.routes.js";
+import managerRefs from "./routes/manager.refs.routes.js";
+import managerSlots from "./routes/manager.slots.routes.js";
 
 export function createApp() {
   const app = express();
-
   app.use(helmet({ contentSecurityPolicy: env.NODE_ENV === "production" ? undefined : false }));
   app.use(cors({ origin: env.CLIENT_URL }));
   app.use(express.json({ limit: "100kb" }));
@@ -20,6 +22,9 @@ export function createApp() {
   app.use("/api/menu", menuRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/profile", profileRoutes);
+  app.use("/api/manager/meals", managerMeals);
+  app.use("/api/manager", managerRefs);
+  app.use("/api/manager/slots", managerSlots);
 
   app.use(notFound);
   app.use(errorHandler);

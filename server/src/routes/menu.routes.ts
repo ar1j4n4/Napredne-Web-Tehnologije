@@ -1,30 +1,3 @@
-import { Router } from "express";
-import { z } from "zod";
-import { prisma } from "../lib/prisma.js";
-
-const router = Router();
-
-function isRealDateOnly(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
-
-const querySchema = z.object({
-  date: z.string().refine(isRealDateOnly, "Datum mora biti stvarni datum u formatu YYYY-MM-DD.").optional()
-});
-
-router.get("/", async (req, res) => {
-  const query = querySchema.parse(req.query);
-  const dateText = query.date ?? new Date().toISOString().slice(0, 10);
-  const menuDate = new Date(`${dateText}T00:00:00.000Z`);
-
-  const items = await prisma.meal.findMany({
-    where: { menuDate, active: true },
-    orderBy: { name: "asc" }
-  });
-
-  res.json({ date: dateText, items });
-});
-
-export default router;
+import {Router} from "express"; import {z} from "zod"; import {prisma} from "../lib/prisma.js"; const router=Router();
+function real(v:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(`${v}T00:00:00.000Z`);return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v} const q=z.object({date:z.string().refine(real,"Datum mora biti stvarni datum u formatu YYYY-MM-DD.").optional()});
+router.get("/",async(req,res)=>{const x=q.parse(req.query),date=x.date??new Date().toISOString().slice(0,10),menuDate=new Date(`${date}T00:00:00.000Z`);const items=await prisma.meal.findMany({where:{menuDate,active:true},include:{ingredients:{include:{ingredient:true}},allergens:{include:{allergen:true}}},orderBy:{name:"asc"}});res.json({date,items:items.map((m:any)=>({...m,ingredients:m.ingredients.map((x:any)=>x.ingredient),allergens:m.allergens.map((x:any)=>x.allergen)}))})}); export default router;

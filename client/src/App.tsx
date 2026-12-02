@@ -2,11 +2,15 @@ import { useEffect, type PropsWithChildren } from "react";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import AppNavigation from "./components/AppNavigation";
+import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RoleRedirect from "./components/RoleRedirect";
 import { restoreSession } from "./features/auth/authSlice";
 import { ROLE_HOME_PATH, type UserRole } from "./features/auth/types";
 import LoginPage from "./pages/LoginPage";
+import ManagerCatalogPage from "./pages/ManagerCatalogPage";
+import ManagerMealsPage from "./pages/ManagerMealsPage";
+import ManagerSlotsPage from "./pages/ManagerSlotsPage";
 import MenuPage from "./pages/MenuPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
@@ -50,7 +54,12 @@ export default function App() {
         <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-        <Route path="/manager" element={<ProtectedRoute allowedRoles={["MANAGER"]}><RoleLanding role="MANAGER" title="Upravljačka ploča" description="Prijavljeni ste kao voditelj. Alati za katalog i termine dolaze u sljedećem koraku." /></ProtectedRoute>} />
+        <Route path="/manager" element={<ProtectedRoute allowedRoles={["MANAGER"]}><Layout /></ProtectedRoute>}>
+          <Route index element={<Navigate to="meals" replace />} />
+          <Route path="meals" element={<ManagerMealsPage />} />
+          <Route path="catalog" element={<ManagerCatalogPage />} />
+          <Route path="slots" element={<ManagerSlotsPage />} />
+        </Route>
         <Route path="/kitchen" element={<ProtectedRoute allowedRoles={["KITCHEN"]}><RoleLanding role="KITCHEN" title="Kuhinjski pregled" description="Prijavljeni ste u kuhinjski prikaz. Red narudžbi dolazi u sljedećem koraku." /></ProtectedRoute>} />
         <Route path="*" element={<RoleRedirect />} />
       </Routes>

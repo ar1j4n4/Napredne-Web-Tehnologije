@@ -14,7 +14,7 @@
     "prisma:seed": "tsx prisma/seed.ts",
     "test": "tsx scripts/run-integration.ts",
     "test:integration": "tsx scripts/run-integration.ts",
-    "test:integration:vitest": "vitest run tests/menu.integration.test.ts --maxWorkers=1 --minWorkers=1"
+    "test:integration:vitest": "vitest run tests --maxWorkers=1 --minWorkers=1"
   },
   "dependencies": {
     "@prisma/client": "6.7.0",

@@ -1,11 +1,11 @@
 # MealSync — Faza 2
 
 **Napredne web tehnologije (NWT) · FESB Split · Grupa 3**<br>
-**Status projekta: Faza 2 u tijeku** · Dokumentacija ažurirana: **28. 11. 2026.**
+**Status projekta: svih sedam F2 funkcionalnih cjelina uključeno u kod ove grane; runtime acceptance treba potvrditi** · Dokumentacija ažurirana: **3. 12. 2026.**
 
 MealSync je web-aplikacija za prikaz dnevne ponude obroka i, u sklopu Faze 2, razvoj osnovnog sustava prednarudžbi s terminima preuzimanja. Cilj je povezati tri korisničke uloge — **CUSTOMER**, **MANAGER** i **KITCHEN** — kroz React klijent, Express API i PostgreSQL bazu podataka.
 
-> **Važno — implementirano ≠ planirano.** Ovaj README opisuje i **stvarno integrirani kod na `main` branchu** i **ciljani opseg Faze 2** iz timskog plana. Funkcionalnosti koje još nisu mergeane jasno su označene. Dokument se mora ažurirati tijekom integracije preostalih PR-ova; ne predstavlja nedovršenu Fazu 2 kao završenu.
+> **Važno — kod ≠ runtime acceptance.** F2-1 do F2-6 potvrđeni su na `main` (do PR-a #32, commit `0c820f0`). Završna F2-7 izmjena dodaje kuhinjski tijek i testove. Prolaz `npm ci`, typechecka, builda, izoliranih integracijskih testova i browser scenarija mora se zasebno dokazati prije tvrdnje da je Faza 2 prihvaćena.
 
 ## Sadržaj
 
@@ -27,17 +27,20 @@ MealSync je web-aplikacija za prikaz dnevne ponude obroka i, u sklopu Faze 2, ra
 
 ### Što je zaista u `main` branchu
 
-Stanje prema potvrđenom lokalnom `main` nakon mergea korektivnog PR-a **#21** (commit **`7a2cd5a`**, 28. 11. 2026.):
+Stanje prema GitHubu nakon Mateova mergea PR-a **#32** (commit **`0c820f0`**, 3. 12. 2026.) i F2-7 izvornog koda ove verzije:
 
-| Područje | Status | Što to znači |
+| Područje | Status u ovom kodu | Dokaz / napomena |
 | --- | --- | --- |
-| **Faza 1 — vertikalni tok** | **Integrirano** | Express `/api/health`, javni DB-backed `/api/menu`, React prikaz jelovnika i provjera neispravnog datuma. |
-| **F2-1 — podatkovni temelj** | **Integrirano** | Prisma modeli i migracija za korisnike/uloge, sastojke, alergene, pickup termine i osnovne narudžbe. PR [#19](https://github.com/ar1j4n4/Napredne-Web-Tehnologije/pull/19). |
-| **F2-1 — korekcija Prisma sintakse** | **Integrirano** | Minimalni ispravak `schema.prisma` nakon pogreške P1012. PR [#21](https://github.com/ar1j4n4/Napredne-Web-Tehnologije/pull/21). |
-| **F2-2 — auth / JWT / RBAC** | **Sljedeće za integraciju** | Issue [#17](https://github.com/ar1j4n4/Napredne-Web-Tehnologije/issues/17); endpointi za prijavu, registraciju i profil **još nisu na ovom potvrđenom `main`u**. |
-| **F2-3 do F2-7** | **Planirano / čeka merge** | Frontend auth i routing, manager alati, orders API, customer naručivanje, kitchen flow i F2 acceptance testovi. |
+| **Faza 1** | Očuvana | Javni `/api/health` i `/api/menu`, postojeći F1 testovi. |
+| **F2-1 Luka** | Mergeano | Prisma modeli i migracija; PR #19, korekcija #21. |
+| **F2-2 Gabriel** | Mergeano | JWT, bcrypt, RBAC, profil; PR #24. |
+| **F2-3 Tino** | Mergeano | React Router, Redux auth i zaštićene rute; PR #26. |
+| **F2-4 Arijana** | Mergeano | Manager obroci, reference i termini; PR #28. |
+| **F2-5 Ivan** | Mergeano | Customer orders/pickup API; PR #30. |
+| **F2-6 Mateo** | Mergeano | Customer menu, košarica i narudžbe UI; PR #32. |
+| **F2-7 Karlo** | Implementirano u F2-7 kodu | KITCHEN API, KitchenPage i F2 integracijski testovi; stvarni merge i runtime rezultate provjeriti na GitHubu/u testnom zapisu. |
 
-**Zaključak za korisnika koji danas klonira repo:** može pokrenuti postojeći **jelovnik iz Faze 1** nad proširenom bazom Faze 2. Još ne treba očekivati funkcionalan login, košaricu, manager sučelje ili kitchen red narudžbi dok odgovarajući PR-ovi ne budu integrirani.
+**Runtime acceptance:** ne smatra se dokazanim samom prisutnošću koda. Za stvarne rezultate pogledati Karlov PR i lokalno izvršene provjere.
 
 ### Zašto je Faza 2 organizirana u korake?
 
@@ -45,7 +48,7 @@ NWT-ov okvir za Fazu 2 obuhvaća **glavne korisničke scenarije, prijavu i prava
 
 ## Funkcionalnosti i korisničke uloge
 
-Ciljani završni opseg **Faze 2** — redci su opis onoga što se uvodi tijekom integracije, **ne tvrdnja da sve već radi**:
+Osnovni implementacijski opseg **Faze 2**. Stvarna funkcionalnost i dalje se potvrđuje izvršenim testovima:
 
 | Uloga / područje | Ciljana mogućnost | Implementacijski korak |
 | --- | --- | --- |
@@ -70,7 +73,7 @@ Ciljani završni opseg **Faze 2** — redci su opis onoga što se uvodi tijekom 
 | Podaci | **PostgreSQL 17**, **Prisma 6.7.0** | Relacijski modeli, migracije, upiti i seed. |
 | Lokalno okruženje | **npm workspaces**, **Docker Compose** | Pokretanje klijenta, servera i baze. |
 | Provjere | **TypeScript**, **Vitest**, **Supertest** | Tipovi, build i integracijski testovi. |
-| Nadogradnje predviđene za F2 | JWT, hashiranje lozinki, React Router, Redux | Auth/RBAC te klijentska navigacija i stanje; uvode se odgovarajućim PR-ovima. |
+| Integrirane F2 tehnologije | JWT, hashiranje lozinki, React Router, Redux | Auth/RBAC te klijentska navigacija i stanje. |
 
 Zadržavamo postojeće verzije iz repozitorija. Velike nadogradnje ovisnosti nisu dio automatskog postupka integracije Faze 2.
 
@@ -107,7 +110,7 @@ Napredne-Web-Tehnologije/
 │   │   └── seed.ts            # razvojni demo podaci
 │   ├── src/
 │   │   ├── app.ts             # Express konfiguracija i registracija ruta
-│   │   ├── routes/            # trenutačno menu; ostale rute dolaze kroz F2 PR-ove
+│   │   ├── routes/            # menu, auth, profile, manager, orders, pickup, kitchen
 │   │   └── ...                # konfiguracija i pristup bazi
 │   ├── scripts/               # Windows-safe pokretač integracijskih testova
 │   └── tests/                 # postojeći F1, potom F2 testovi
@@ -120,7 +123,7 @@ Napredne-Web-Tehnologije/
 └── README.md
 ```
 
-Prikaz je **logička struktura**; pojedine F2 rute i klijentske stranice pojavljuju se tek nakon svojih PR-ova.
+Prikaz je **logička struktura**; konkretne F2 rute i stranice nalaze se u odgovarajućim mapama koda.
 
 ## Lokalno pokretanje — od nule
 
@@ -150,7 +153,7 @@ copy .env.example .env
 cp .env.example .env
 ```
 
-`.env` sadrži lokalne postavke; **ne dodaje se u Git**. Kad se integrira F2-2, postavi i snažan lokalni `JWT_SECRET` u skladu s tada ažuriranim `.env.example`. Nemoj spremati stvarne lozinke ili tokene u README, Issue, PR ili commit.
+`.env` sadrži lokalne postavke; **ne dodaje se u Git**. Postavi i snažan lokalni `JWT_SECRET` prema `.env.example`. Nemoj spremati stvarne lozinke ili tokene u README, Issue, PR ili commit.
 
 ### 2. Instaliraj ovisnosti i pokreni bazu
 
@@ -184,7 +187,7 @@ Očekuju se migracije `20261027000100_f1_meal` i `20261109000100_f2_domain_found
 npm run prisma:seed
 ```
 
-> **Upozorenje: trenutačni seed je destruktivan.** Briše postojeće narudžbe, termine, obroke i njihove poveznice prije ponovnog stvaranja demo ponude. Nemoj ga pokretati nad bazom čije podatke želiš sačuvati. Trenutačni F2-1 seed **ne stvara demo korisnike**; korisnički računi dolaze s auth PR-om F2-2.
+> **Upozorenje: trenutačni seed je destruktivan.** Briše postojeće narudžbe, termine, obroke i njihove poveznice prije ponovnog stvaranja demo ponude. Nemoj ga pokretati nad bazom čije podatke želiš sačuvati. Aktualni seed **stvara ili ažurira demo CUSTOMER, MANAGER i KITCHEN korisnike** i briše postojeće narudžbe, termine, obroke i reference; ne pokretati ga nad važnim podacima.
 
 ### 4. Pokreni aplikaciju
 
@@ -212,7 +215,7 @@ Trenutačno proširena Prisma shema sadrži sljedeće modele:
 - **`PickupSlot`** — vremenski interval preuzimanja, kapacitet i broj rezerviranih narudžbi.
 - **`Order` / `OrderItem`** — narudžba, pripadnost korisniku, termin, status i stavke.
 
-Definirani statusi narudžbe: `CONFIRMED`, `PREPARING`, `READY`, `PICKED_UP`. **Postojanje modela ne znači da je endpoint za kreiranje narudžbe već implementiran.**
+Definirani statusi narudžbe: `CONFIRMED`, `PREPARING`, `READY`, `PICKED_UP`. Customer orders i kitchen status endpointi implementirani su u F2-5 odnosno u ovoj F2-7 grani; testirati ih nad PostgreSQL bazom.
 
 ### Odvajanje razvojne i testne baze
 
@@ -229,11 +232,11 @@ Ako testiraš na alternativnom portu (npr. izolirani PostgreSQL na `55432`), **o
 
 ### Demo podaci i datumi
 
-Postojeći seed dodaje primjere obroka i pickup termina za **današnji i sljedeći UTC datum**. Pozivi s drugim datumom mogu legitimno vratiti prazan `items` niz. Uloga korisnika i rad s auth demo računima postaju demonstrabilni tek nakon F2-2.
+Postojeći seed dodaje primjere obroka i pickup termina za **današnji i sljedeći UTC datum**. Pozivi s drugim datumom mogu legitimno vratiti prazan `items` niz. Demo računi za sve tri uloge dostupni su nakon pokretanja aktualnog seeda na sigurnoj razvojnoj bazi.
 
 ## API i primjeri poziva
 
-### Dostupno na trenutačno potvrđenom `main`
+### Dostupno u ovom F2 izvornom kodu
 
 | Metoda | Endpoint | Pristup | Očekivanje |
 | --- | --- | --- | --- |
@@ -250,9 +253,9 @@ curl -i http://localhost:4000/api/menu
 curl -i "http://localhost:4000/api/menu?date=nije-datum"
 ```
 
-### Planirani Phase-2 API ugovor (još se integrira)
+### Implementirani osnovni Phase-2 API ugovor
 
-Ovo je **interni ugovor iz Faza-2 ZIP-a**; pojedini endpointi neće odgovarati dok ne bude mergean odgovarajući PR:
+Ovaj pregled slijedi **interni ugovor iz izvornog Faza-2 ZIP-a**; korisničke uloge provjeravaju se na serveru:
 
 | Područje | Metoda i putanja | Tko pristupa | Korak |
 | --- | --- | --- | --- |
@@ -282,7 +285,7 @@ npm run build
 npm test
 ```
 
-**`npm test`** koristi `TEST_DATABASE_URL`, izvršava migracije na **testnoj bazi** i potom integracijske testove. Na trenutačnom `main` to su regresijske provjere za zdravlje API-ja, DB-backed jelovnik i neispravan datum; šira F2 acceptance pokrivenost dodaje se u F2-7.
+**`npm test`** koristi `TEST_DATABASE_URL`, izvršava migracije na **testnoj bazi** i potom integracijske testove. U F2-7 proširena je Vitest skripta tako da pokreće postojeće F1 testove i nove F2 testove za auth/RBAC, profil, manager mutation, customer ownership i kitchen status; stvarni PASS treba dokumentirati.
 
 ### Potvrđeno lokalnim izvršavanjem tijekom F2-1 hotfixa
 
@@ -317,14 +320,14 @@ Projekt se razvija kroz **Issue → feature branch → ciljane izmjene → lokal
 | Redoslijed | Član | Branch | Fokus |
 | --- | --- | --- | --- |
 | 1 | **Luka Rogošić** | `feat/f2-domain-foundation` | Prisma modeli, migracija i seed. **Mergeano**, uključujući zaseban sintaktički hotfix. |
-| 2 | **Gabriel Kokan** | `feat/f2-auth-rbac-api` | Backend auth, JWT, RBAC, profil i demo korisnici. |
-| 3 | **Tino Sablić** | `feat/f2-client-auth-routing` | Klijentska autentikacija, routing i session state. |
-| 4 | **Arijana Radeljak** | `feat/f2-manager-catalog-slots` | Manager katalog, reference i pickup termini. |
-| 5 | **Ivan Galić** | `feat/f2-basic-orders-api` | Osnovni customer orders/pickup API. |
-| 6 | **Mateo Jeličić** | `feat/f2-customer-order-ui` | Customer menu, košarica i narudžbe u UI-ju. |
-| 7 | **Karlo Dragun** | `feat/f2-kitchen-flow-tests` | Kitchen funkcionalnost i završni F2 acceptance testovi. |
+| 2 | **Gabriel Kokan** | `feat/f2-auth-rbac-api` | Backend auth, JWT, RBAC, profil i demo korisnici. **Mergeano — PR #24.** |
+| 3 | **Tino Sablić** | `feat/f2-client-auth-routing` | Klijentska autentikacija, routing i session state. **Mergeano — PR #26.** |
+| 4 | **Arijana Radeljak** | `feat/f2-manager-catalog-slots` | Manager katalog, reference i pickup termini. **Mergeano — PR #28.** |
+| 5 | **Ivan Galić** | `feat/f2-basic-orders-api` | Osnovni customer orders/pickup API. **Mergeano — PR #30.** |
+| 6 | **Mateo Jeličić** | `feat/f2-customer-order-ui` | Customer menu, košarica i narudžbe u UI-ju. **Mergeano — PR #32.** |
+| 7 | **Karlo Dragun** | `feat/f2-kitchen-flow-tests` | Kitchen funkcionalnost i završni F2 acceptance testovi. **F2-7 implementirano u kodu; PR/merge potvrditi na GitHubu.** |
 
-> **Napomena o README-u:** U izvornom Faza-2 delivery planu završno ažuriranje `README.md` pripada **F2-7 (Karlo)**. Ovo ranije informativno ažuriranje pod vodstvom Ivana namjerna je **dokumentacijska iznimka**. Kada se radi F2-7, ovaj README treba **uskladiti sa stvarno integriranim stanjem**, a ne slijepo zamijeniti kraćim snapshotom iz ZIP-a.
+> **Napomena o README-u:** Sačuvano je opširno dokumentacijsko ažuriranje iz Ivanova PR-a #23, uz ciljane F2-7 dopune. Za acceptance se traže stvarni terminalski i browser rezultati, ne samo ova dokumentacija.
 
 Za tehnički rad svakog člana primaran je njegov **individualni folder iz `MealSync_Faza2_Grupa3_GitHub_Paket.zip`** (`README_*`, `FILE_MANIFEST.md`, `ISSUE_BODY.md`, `PR_BODY.md`, `github-ready/`) zajedno sa zajedničkim dependency/merge planom. Delivery dokumenti iz ZIP-a ne kopiraju se u aplikacijski repozitorij, osim datoteka eksplicitno dopuštenih manifestom.
 
@@ -353,7 +356,7 @@ Preciznu raspodjelu tih nadogradnji između Faze 3 i Faze 4 treba ponovno potvrd
 | `npm test` pada zbog baze | Provjeri `TEST_DATABASE_URL`; ona ne smije pokazivati na bazu s podacima koje želiš sačuvati. |
 | `npm audit` prijavljuje ranjivosti | Analiziraj zahvaćene pakete; **ne pokreći naslijepo `npm audit fix --force`** niti mijenjaj zaključane verzije bez reviewa. |
 
-**Sigurnost i podaci:** `.env`, tokeni, pristupne lozinke, `node_modules/`, `dist/` i lokalni testni artefakti nisu dio commita. Demo lozinke, kada ih F2-2 uvede, vrijede isključivo za lokalnu demonstraciju i ne smiju se ponovno koristiti u stvarnim sustavima. Migracije i seed izvršavaju se nad jasno identificiranom razvojnom/testnom bazom.
+**Sigurnost i podaci:** `.env`, tokeni, pristupne lozinke, `node_modules/`, `dist/` i lokalni testni artefakti nisu dio commita. Demo lozinke iz seeda vrijede isključivo za lokalnu demonstraciju i ne smiju se ponovno koristiti u stvarnim sustavima. Migracije i seed izvršavaju se nad jasno identificiranom razvojnom/testnom bazom.
 
 ---
 

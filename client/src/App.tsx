@@ -1,13 +1,14 @@
 import { useEffect, type PropsWithChildren } from "react";
-import { Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import AppNavigation from "./components/AppNavigation";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RoleRedirect from "./components/RoleRedirect";
 import { restoreSession } from "./features/auth/authSlice";
-import { ROLE_HOME_PATH, type UserRole } from "./features/auth/types";
+import { ROLE_HOME_PATH } from "./features/auth/types";
 import CartPage from "./pages/CartPage";
+import KitchenPage from "./pages/KitchenPage";
 import LoginPage from "./pages/LoginPage";
 import ManagerCatalogPage from "./pages/ManagerCatalogPage";
 import ManagerMealsPage from "./pages/ManagerMealsPage";
@@ -22,20 +23,6 @@ function GuestOnly({ children }: PropsWithChildren) {
   if (status === "checking") return <p className="page-message">Obnavljanje sesije…</p>;
   if (user) return <Navigate to={ROLE_HOME_PATH[user.role]} replace />;
   return children;
-}
-
-function RoleLanding({ role, title, description }: { role: UserRole; title: string; description: string }) {
-  const user = useAppSelector((state) => state.auth.user);
-  return (
-    <main className="page-shell">
-      <section className="hero">
-        <p className="eyebrow">{role}</p>
-        <h1>{title}{user ? `, ${user.name}` : ""}</h1>
-        <p>{description}</p>
-        <p><Link to="/profile">Otvori profil</Link></p>
-      </section>
-    </main>
-  );
 }
 
 export default function App() {
@@ -71,7 +58,7 @@ export default function App() {
           <Route path="catalog" element={<ManagerCatalogPage />} />
           <Route path="slots" element={<ManagerSlotsPage />} />
         </Route>
-        <Route path="/kitchen" element={<ProtectedRoute allowedRoles={["KITCHEN"]}><RoleLanding role="KITCHEN" title="Kuhinjski pregled" description="Prijavljeni ste u kuhinjski prikaz. Red narudžbi dolazi u sljedećem koraku." /></ProtectedRoute>} />
+        <Route path="/kitchen" element={<ProtectedRoute allowedRoles={["KITCHEN"]}><KitchenPage /></ProtectedRoute>} />
         <Route path="*" element={<RoleRedirect />} />
       </Routes>
     </>

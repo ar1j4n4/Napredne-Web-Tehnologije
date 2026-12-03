@@ -1,3 +1,47 @@
-export type Role="CUSTOMER"|"KITCHEN"|"MANAGER"; export type User={id:string;name:string;email:string;role:Role;createdAt?:string};
-export type RefItem={id:string;name:string}; export type Meal={id:string;name:string;description:string;menuDate:string;availablePortions:number;active:boolean;ingredients?:RefItem[];allergens?:RefItem[];createdAt:string;updatedAt:string}; export type MenuResponse={date:string;items:Meal[]};
-export type PickupSlot={id:string;startAt:string;endAt:string;capacity:number;reservedOrders:number;maxOrderSize:number;open:boolean};
+// Postojeći F1/manager tipovi ostaju kompatibilni s javnim jelovnikom i manager UI-jem.
+export type Role = "CUSTOMER" | "KITCHEN" | "MANAGER";
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  createdAt?: string;
+};
+export type RefItem = { id: string; name: string };
+export type Meal = {
+  id: string;
+  name: string;
+  description: string;
+  menuDate: string;
+  availablePortions: number;
+  active: boolean;
+  ingredients?: RefItem[];
+  allergens?: RefItem[];
+  createdAt: string;
+  updatedAt: string;
+};
+export type MenuResponse = { date: string; items: Meal[] };
+export type PickupSlot = {
+  id: string;
+  startAt: string;
+  endAt: string;
+  capacity: number;
+  reservedOrders: number;
+  maxOrderSize: number;
+  open: boolean;
+};
+export type OrderStatus = "CONFIRMED" | "PREPARING" | "READY" | "PICKED_UP";
+export type OrderItem = {
+  id: string;
+  mealId: string;
+  quantity: number;
+  mealNameSnapshot: string;
+};
+export type Order = {
+  id: string;
+  status: OrderStatus;
+  totalQuantity: number;
+  createdAt: string;
+  pickupSlot: PickupSlot;
+  items: OrderItem[];
+};

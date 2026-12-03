@@ -11,13 +11,11 @@ type ApiRequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   token?: string | null;
 };
-
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { body, token, headers: suppliedHeaders, ...requestOptions } = options;
   const headers = new Headers(suppliedHeaders);
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
-
   try {
     const response = await fetch(`${API_URL}${path}`, {
       ...requestOptions,
@@ -38,7 +36,6 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new ApiError("NETWORK_ERROR", "Nije moguće povezati se s poslužiteljem.", 0);
   }
 }
-
 export function apiGet<T>(path: string, token?: string | null): Promise<T> {
   return apiRequest<T>(path, { method: "GET", token });
 }
@@ -51,8 +48,22 @@ export function apiPatch<T>(path: string, body: unknown, token: string): Promise
   return apiRequest<T>(path, { method: "PATCH", body, token });
 }
 
-export function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+// Customer i manager API koriste Tinov postojeći token i isti API adapter.
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const { body, ...rest } = options;
-  const token = window.localStorage.getItem('mealsync.auth.token');
-  return apiRequest<T>('/api' + path, { ...rest, token, ...(body == null ? {} : { body: typeof body === 'string' ? JSON.parse(body) : body }) });
+  const token = window.localStorage.getItem("mealsync.auth.token");
+  try {
+    return await apiRequest<T>("/api" + path, {
+      ...rest,
+      token,
+      ...(body == null ? {} : { body: typeof body === "string" ? JSON.parse(body) : body }),
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401 && token) {
+      window.localStorage.removeItem("mealsync.auth.token");
+      window.localStorage.removeItem("mealsync_cart");
+      if (window.location.pathname !== "/login") window.location.replace("/login");
+    }
+    throw error;
+  }
 }

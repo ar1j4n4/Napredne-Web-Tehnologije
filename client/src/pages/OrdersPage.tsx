@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api, ApiError } from "../app/api";
+import type { Order } from "../types";
+
+export default function OrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    void api<Order[]>("/orders")
+      .then((result) => { if (mounted) setOrders(result); })
+      .catch((caught: unknown) => {
+        if (mounted) setError(caught instanceof ApiError ? caught.message : "Narudžbe nije moguće učitati.");
+      })
+      .finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
+  }, []);
+
+  return (
+    <main className="page-shell">
+      <section className="panel">
+        <h1>Moje narudžbe</h1>
+        {loading && <p>Učitavanje narudžbi…</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        {!loading && !error && orders.length === 0 && (
+          <p>Još nema narudžbi. <Link to="/menu">Pogledaj jelovnik</Link></p>
+        )}
+        {!error && orders.map((order) => (
+          <article className="meal-card" key={order.id}>
+            <p><span className="status">{order.status}</span> · Preuzimanje: {new Date(order.pickupSlot.startAt).toLocaleString()}</p>
+            <p>Ukupno porcija: {order.totalQuantity}</p>
+            <ul>
+              {order.items.map((item) => (
+                <li key={item.id}>{item.mealNameSnapshot} × {item.quantity}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </section>
+    </main>
+  );
+}

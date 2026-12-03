@@ -1,5 +1,5 @@
 import { useEffect, type PropsWithChildren } from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import AppNavigation from "./components/AppNavigation";
 import Layout from "./components/Layout";
@@ -7,11 +7,13 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import RoleRedirect from "./components/RoleRedirect";
 import { restoreSession } from "./features/auth/authSlice";
 import { ROLE_HOME_PATH, type UserRole } from "./features/auth/types";
+import CartPage from "./pages/CartPage";
 import LoginPage from "./pages/LoginPage";
 import ManagerCatalogPage from "./pages/ManagerCatalogPage";
 import ManagerMealsPage from "./pages/ManagerMealsPage";
 import ManagerSlotsPage from "./pages/ManagerSlotsPage";
 import MenuPage from "./pages/MenuPage";
+import OrdersPage from "./pages/OrdersPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
 
@@ -38,7 +40,7 @@ function RoleLanding({ role, title, description }: { role: UserRole; title: stri
 
 export default function App() {
   const dispatch = useAppDispatch();
-  const { token, status } = useAppSelector((state) => state.auth);
+  const { token, status, user } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
     if (token && status === "checking") void dispatch(restoreSession());
@@ -47,6 +49,13 @@ export default function App() {
   return (
     <>
       <AppNavigation />
+      {status === "authenticated" && user?.role === "CUSTOMER" && (
+        <nav className="toolbar panel page-shell" aria-label="Customer navigacija">
+          <NavLink to="/menu">Jelovnik</NavLink>
+          <NavLink to="/cart">Košarica</NavLink>
+          <NavLink to="/orders">Moje narudžbe</NavLink>
+        </nav>
+      )}
       <Routes>
         <Route path="/" element={<RoleRedirect />} />
         <Route path="/dashboard" element={<RoleRedirect />} />
@@ -54,6 +63,8 @@ export default function App() {
         <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route path="/cart" element={<ProtectedRoute allowedRoles={["CUSTOMER"]}><CartPage /></ProtectedRoute>} />
+        <Route path="/orders" element={<ProtectedRoute allowedRoles={["CUSTOMER"]}><OrdersPage /></ProtectedRoute>} />
         <Route path="/manager" element={<ProtectedRoute allowedRoles={["MANAGER"]}><Layout /></ProtectedRoute>}>
           <Route index element={<Navigate to="meals" replace />} />
           <Route path="meals" element={<ManagerMealsPage />} />

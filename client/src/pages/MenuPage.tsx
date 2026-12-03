@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiGet, ApiError } from "../app/api";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+import { addMeal } from "../features/cartSlice";
 import type { MenuResponse } from "../types";
 
 function today() {
@@ -11,6 +14,10 @@ export default function MenuPage() {
   const [menu, setMenu] = useState<MenuResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const dispatch = useAppDispatch();
+  const authStatus = useAppSelector((state) => state.auth.status);
+  const userRole = useAppSelector((state) => state.auth.user?.role);
+  const canOrder = authStatus === "authenticated" && userRole === "CUSTOMER";
 
   async function loadMenu(selectedDate: string) {
     setLoading(true);
@@ -26,18 +33,16 @@ export default function MenuPage() {
     }
   }
 
-  useEffect(() => {
-    void loadMenu(date);
-  }, []);
+  useEffect(() => { void loadMenu(date); }, []);
 
   return (
     <main className="page-shell">
       <header className="hero">
-        <p className="eyebrow">MealSync · Faza 1</p>
+        <p className="eyebrow">MealSync · Faza 2</p>
         <h1>Dnevni jelovnik</h1>
-        <p>Prvi vertikalni tok: React → Express → Prisma → PostgreSQL → React.</p>
+        <p>Pregled ponude ostaje javan. Prijavljeni korisnik može dodati obrok u košaricu.</p>
+        {authStatus === "anonymous" && <p><Link to="/login">Prijava za prednarudžbu</Link></p>}
       </header>
-
       <section className="panel" aria-busy={loading}>
         <div className="toolbar">
           <label className="field">
@@ -48,17 +53,26 @@ export default function MenuPage() {
             {loading ? "Učitavanje…" : "Učitaj jelovnik"}
           </button>
         </div>
-
         {error && <p className="error" role="alert">{error}</p>}
         {!error && menu && <p className="status">Jelovnik za {menu.date}: {menu.items.length} obroka.</p>}
         {!loading && !error && menu?.items.length === 0 && <p>Nema aktivnih obroka za odabrani datum.</p>}
-
         <div className="card-grid">
           {menu?.items.map((meal) => (
             <article className="meal-card" key={meal.id}>
               <h2>{meal.name}</h2>
               <p>{meal.description}</p>
               <p className="meal-meta"><strong>Dostupno:</strong> {meal.availablePortions} porcija</p>
+              {!!meal.ingredients?.length && <p>Sastojci: {meal.ingredients.map((item) => item.name).join(", ")}</p>}
+              {!!meal.allergens?.length && <p>Alergeni: {meal.allergens.map((item) => item.name).join(", ")}</p>}
+              {canOrder && (
+                <button
+                  type="button"
+                  disabled={meal.availablePortions < 1}
+                  onClick={() => dispatch(addMeal(meal))}
+                >
+                  Dodaj u košaricu
+                </button>
+              )}
             </article>
           ))}
         </div>

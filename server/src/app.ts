@@ -11,6 +11,7 @@ import managerRefs from "./routes/manager.refs.routes.js";
 import managerSlots from "./routes/manager.slots.routes.js";
 import orders from "./routes/orders.routes.js";
 import pickup from "./routes/pickup.routes.js";
+import kitchen from "./routes/kitchen.routes.js";
 
 export function createApp() {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp() {
   app.use("/api/manager/slots", managerSlots);
   app.use("/api/pickup-slots", pickup);
   app.use("/api/orders", orders);
+  app.use("/api/kitchen", kitchen);
 
   app.use(notFound);
   app.use(errorHandler);

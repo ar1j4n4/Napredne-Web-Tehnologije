@@ -46,11 +46,12 @@ beforeEach(async () => {
   manager = await createUser("Manager", Role.MANAGER);
   kitchen = await createUser("Kitchen", Role.KITCHEN);
 
+  const slotStartAt = new Date(Date.now() + 4 * 60 * 60_000);
   const meal = await prisma.meal.create({
     data: {
       name: "F2 acceptance obrok",
       description: "Testni obrok u izoliranoj bazi",
-      menuDate: new Date("2031-01-15T00:00:00.000Z"),
+      menuDate: new Date(slotStartAt.toISOString().slice(0, 10) + "T00:00:00.000Z"),
       availablePortions: 10,
       active: true,
     },
@@ -60,7 +61,7 @@ beforeEach(async () => {
 
   const slot = await prisma.pickupSlot.create({
     data: {
-      startAt: new Date(Date.now() + 4 * 60 * 60_000),
+      startAt: slotStartAt,
       endAt: new Date(Date.now() + 5 * 60 * 60_000),
       capacity: 5,
       maxOrderSize: 5,

@@ -6,6 +6,28 @@ if (!testDatabaseUrl) {
   process.exit(1);
 }
 
+// Safeguard: two connection strings may name the same database even with
+// different passwords, default ports, or harmless query parameter ordering.
+function databaseIdentity(connection: string) {
+  const url = new URL(connection);
+  const host = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname.toLowerCase())
+    ? "loopback" : url.hostname.toLowerCase();
+  const port = url.port || "5432";
+  const database = decodeURIComponent(url.pathname.replace(/^\//, ""));
+  const schema = url.searchParams.get("schema") || "public";
+  return `${host}:${port}/${database}?schema=${schema}`;
+}
+
+if (process.env.DATABASE_URL) {
+  let sameDatabase = process.env.DATABASE_URL.trim() === testDatabaseUrl.trim();
+  try { sameDatabase ||= databaseIdentity(process.env.DATABASE_URL) === databaseIdentity(testDatabaseUrl); }
+  catch { /* Invalid URL is handled by Prisma; exact-string safeguard still applies. */ }
+  if (sameDatabase) {
+    console.error("TEST_DATABASE_URL i DATABASE_URL upućuju na istu bazu. Testiranje je zaustavljeno prije migracija.");
+    process.exit(1);
+  }
+}
+
 const env = { ...process.env, DATABASE_URL: testDatabaseUrl, NODE_ENV: "test" };
 
 function run(args: string[]) {

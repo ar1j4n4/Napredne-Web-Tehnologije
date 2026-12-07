@@ -30,7 +30,7 @@ export type PickupSlot = {
   maxOrderSize: number;
   open: boolean;
 };
-export type OrderStatus = "CONFIRMED" | "PREPARING" | "READY" | "PICKED_UP";
+export type OrderStatus = "CONFIRMED" | "PREPARING" | "READY" | "PICKED_UP" | "CANCELLED" | "NO_SHOW";
 export type OrderItem = {
   id: string;
   mealId: string;
@@ -45,3 +45,5 @@ export type Order = {
   pickupSlot: PickupSlot;
   items: OrderItem[];
 };
+
+export type Notification = { id: string; userId: string; type: string; message: string; channel: "IN_APP" | "SIMULATED_EMAIL"; readAt: string | null; eventKey: string; createdAt: string };

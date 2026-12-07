@@ -16,6 +16,7 @@ import ManagerMealsPage from "./pages/ManagerMealsPage";
 import ManagerSlotsPage from "./pages/ManagerSlotsPage";
 import MenuPage from "./pages/MenuPage";
 import OrdersPage from "./pages/OrdersPage";
+import NotificationsPage from "./pages/NotificationsPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
 
@@ -43,6 +44,7 @@ export default function App() {
           <NavLink to="/menu">Jelovnik</NavLink>
           <NavLink to="/cart">Košarica</NavLink>
           <NavLink to="/orders">Moje narudžbe</NavLink>
+          <NavLink to="/notifications">Obavijesti</NavLink>
         </nav>
       )}
       <Routes>
@@ -51,6 +53,7 @@ export default function App() {
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
+        <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
         <Route path="/cart" element={<ProtectedRoute allowedRoles={["CUSTOMER"]}><CartPage /></ProtectedRoute>} />
         <Route path="/orders" element={<ProtectedRoute allowedRoles={["CUSTOMER"]}><OrdersPage /></ProtectedRoute>} />

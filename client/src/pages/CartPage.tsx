@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../app/api";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
@@ -14,6 +14,8 @@ export default function CartPage() {
   const [loadingSlots, setLoadingSlots] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const userId = useAppSelector((state) => state.auth.user?.id);
+  const pending = useRef<{ fingerprint: string; key: string } | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -34,18 +36,35 @@ export default function CartPage() {
   const selectedSlot = slots.find((slot) => slot.id === slotId);
   const tooLarge = !!selectedSlot && totalQuantity > selectedSlot.maxOrderSize;
 
+  function orderFingerprint() {
+    return JSON.stringify({ userId, pickupSlotId: slotId, items: items.map(i => [i.mealId, i.quantity]).sort(([a],[b]) => String(a).localeCompare(String(b))) });
+  }
+
   async function submit() {
     if (!items.length || !selectedSlot || tooLarge || busy) return;
     setBusy(true);
     setError("");
+    const fingerprint = orderFingerprint();
+    if (pending.current?.fingerprint !== fingerprint) {
+      let saved: { fingerprint: string; key: string } | null = null;
+      try {
+        const raw = sessionStorage.getItem("mealsync.pending-order");
+        saved = raw ? JSON.parse(raw) as { fingerprint: string; key: string } : null;
+      } catch { saved = null; }
+      pending.current = saved?.fingerprint === fingerprint ? saved : { fingerprint, key: crypto.randomUUID() };
+      try { sessionStorage.setItem("mealsync.pending-order", JSON.stringify(pending.current)); } catch { /* private mode: current click retains the key in memory */ }
+    }
     try {
       await api<Order>("/orders", {
         method: "POST",
+        headers: { "Idempotency-Key": pending.current.key },
         body: JSON.stringify({
           pickupSlotId: selectedSlot.id,
           items: items.map((item) => ({ mealId: item.mealId, quantity: item.quantity })),
         }),
       });
+      pending.current = null;
+      try { sessionStorage.removeItem("mealsync.pending-order"); } catch { /* storage disabled */ }
       dispatch(clear());
       navigate("/orders");
     } catch (caught) {

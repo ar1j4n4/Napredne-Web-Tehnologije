@@ -12,6 +12,7 @@ import managerSlots from "./routes/manager.slots.routes.js";
 import orders from "./routes/orders.routes.js";
 import pickup from "./routes/pickup.routes.js";
 import kitchen from "./routes/kitchen.routes.js";
+import notifications from "./routes/notifications.routes.js";
 
 export function createApp() {
   const app = express();
@@ -30,6 +31,7 @@ export function createApp() {
   app.use("/api/pickup-slots", pickup);
   app.use("/api/orders", orders);
   app.use("/api/kitchen", kitchen);
+  app.use("/api/notifications", notifications);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -1,10 +1,12 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { restoreSession, signIn, signOut, signUp } from "./auth/authSlice";
 import type { Meal } from "../types";
+import { canAddMeal, parseStoredCart } from "../lib/cart-rules";
 
 export type CartLine = {
   mealId: string;
   name: string;
+  menuDate: string;
   quantity: number;
   availablePortions: number;
 };
@@ -14,13 +16,7 @@ const STORAGE_KEY = "mealsync_cart";
 function readCart(): CartLine[] {
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-    if (!Array.isArray(value)) return [];
-    return value.filter((line): line is CartLine =>
-      !!line && typeof line === "object" &&
-      typeof line.mealId === "string" && typeof line.name === "string" &&
-      Number.isInteger(line.quantity) && line.quantity >= 1 && line.quantity <= 20 &&
-      Number.isInteger(line.availablePortions) && line.availablePortions >= 1
-    );
+    return parseStoredCart(value);
   } catch {
     return [];
   }
@@ -43,16 +39,19 @@ const cartSlice = createSlice({
   reducers: {
     addMeal(state, action: PayloadAction<Meal>) {
       const meal = action.payload;
-      if (meal.availablePortions < 1) return;
+      const menuDate = String(meal.menuDate).slice(0, 10);
+      if (meal.availablePortions < 1 || !canAddMeal(state.items, menuDate)) return;
       const limit = Math.min(20, meal.availablePortions);
       const item = state.items.find((line) => line.mealId === meal.id);
       if (item) {
         item.availablePortions = meal.availablePortions;
+        item.menuDate = menuDate;
         item.quantity = Math.min(item.quantity + 1, limit);
       } else {
         state.items.push({
           mealId: meal.id,
           name: meal.name,
+          menuDate,
           quantity: 1,
           availablePortions: meal.availablePortions,
         });

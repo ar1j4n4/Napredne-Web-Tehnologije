@@ -6,6 +6,27 @@ if (!testDatabaseUrl) {
   process.exit(1);
 }
 
+// Hard fail unless tests target the explicitly named isolated test DB.
+// This prevents a swapped/misconfigured URL from executing destructive test fixtures on development data.
+try {
+  const target=new URL(testDatabaseUrl);
+  if(decodeURIComponent(target.pathname.replace(/^\//, ""))!=="mealsync_test") {
+    console.error("TEST_DATABASE_URL mora pokazivati isključivo na bazu mealsync_test.");
+    process.exit(1);
+  }
+  if(!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname.toLowerCase())) {
+    console.error("TEST_DATABASE_URL mora pokazivati na lokalni PostgreSQL host (localhost/127.0.0.1).");
+    process.exit(1);
+  }
+} catch {
+  console.error("TEST_DATABASE_URL nije valjan PostgreSQL URL.");
+  process.exit(1);
+}
+if(process.env.NODE_ENV==="production") {
+  console.error("Integracijski testovi ne smiju se pokretati u produkciji.");
+  process.exit(1);
+}
+
 // Safeguard: two connection strings may name the same database even with
 // different passwords, default ports, or harmless query parameter ordering.
 function databaseIdentity(connection: string) {

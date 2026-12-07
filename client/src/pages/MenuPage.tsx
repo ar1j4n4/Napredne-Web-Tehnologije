@@ -4,9 +4,11 @@ import { apiGet, ApiError } from "../app/api";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { addMeal } from "../features/cartSlice";
 import type { MenuResponse } from "../types";
+import { businessDate } from "../lib/business-time";
+import { cartDate } from "../lib/cart-rules";
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return businessDate(new Date());
 }
 
 export default function MenuPage() {
@@ -18,6 +20,7 @@ export default function MenuPage() {
   const authStatus = useAppSelector((state) => state.auth.status);
   const userRole = useAppSelector((state) => state.auth.user?.role);
   const canOrder = authStatus === "authenticated" && userRole === "CUSTOMER";
+  const basketDate = useAppSelector(state => cartDate(state.cart.items));
 
   async function loadMenu(selectedDate: string) {
     setLoading(true);
@@ -67,10 +70,10 @@ export default function MenuPage() {
               {canOrder && (
                 <button
                   type="button"
-                  disabled={meal.availablePortions < 1}
+                  disabled={meal.availablePortions < 1 || (!!basketDate && basketDate !== String(meal.menuDate).slice(0, 10))}
                   onClick={() => dispatch(addMeal(meal))}
                 >
-                  Dodaj u košaricu
+                  {basketDate && basketDate !== String(meal.menuDate).slice(0,10) ? "Drugi dan — prvo ispraznite košaricu" : "Dodaj u košaricu"}
                 </button>
               )}
             </article>

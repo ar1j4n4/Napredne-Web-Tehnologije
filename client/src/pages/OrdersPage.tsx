@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../app/api";
+import { useAppSelector } from "../app/hooks";
 import type { Order } from "../types";
 
 export default function OrdersPage() {
+  const revision = useAppSelector((state) => state.realtime.orderRevision);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -17,7 +19,7 @@ export default function OrdersPage() {
       })
       .finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
-  }, []);
+  }, [revision]);
 
   return (
     <main className="page-shell">

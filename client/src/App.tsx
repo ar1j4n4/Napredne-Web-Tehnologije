@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import AppNavigation from "./components/AppNavigation";
 import Layout from "./components/Layout";
+import RealtimeBridge from "./components/RealtimeBridge";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RoleRedirect from "./components/RoleRedirect";
 import { restoreSession } from "./features/auth/authSlice";
@@ -35,6 +36,7 @@ export default function App() {
 
   return (
     <>
+      <RealtimeBridge />
       <AppNavigation />
       {status === "authenticated" && user?.role === "CUSTOMER" && (
         <nav className="toolbar panel page-shell" aria-label="Customer navigacija">

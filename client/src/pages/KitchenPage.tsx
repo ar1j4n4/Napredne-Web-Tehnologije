@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../app/api";
+import { useAppSelector } from "../app/hooks";
 import type { Order, OrderStatus } from "../types";
 
 type KitchenOrder = Order & { user: { id: string; name: string } };
@@ -16,6 +17,8 @@ function describeError(error: unknown): string {
 }
 
 export default function KitchenPage() {
+  const revision = useAppSelector((state) => state.realtime.orderRevision);
+  const connected = useAppSelector((state) => state.realtime.connected);
   const [orders, setOrders] = useState<KitchenOrder[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -35,7 +38,7 @@ export default function KitchenPage() {
 
   useEffect(() => {
     void refresh();
-  }, []);
+  }, [revision]);
 
   async function advance(orderId: string, status: OrderStatus) {
     setBusyOrderId(orderId);
@@ -56,7 +59,7 @@ export default function KitchenPage() {
   return (
     <section className="panel">
       <h1>Kuhinjski red</h1>
-      <p className="muted">Ručni refresh; promjene statusa spremaju se u PostgreSQL. Bez Socket.IO-a.</p>
+      <p className="muted">{connected ? "Real-time ažuriranje; status je u PostgreSQL." : "Real-time veza nije dostupna; upotrijebite ručno osvježavanje."}</p>
       {error && <p className="error" role="alert">{error}</p>}
       {loading && <p>Učitavanje kuhinjskih narudžbi…</p>}
       {!loading && orders.length === 0 && <p>Trenutačno nema aktivnih narudžbi.</p>}

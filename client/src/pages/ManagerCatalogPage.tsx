@@ -1,1 +1,58 @@
-import {useEffect,useState} from "react";import {api} from "../app/api";import type {RefItem} from "../types";export default function ManagerCatalogPage(){const[ingredients,setIngredients]=useState<RefItem[]>([]),[allergens,setAllergens]=useState<RefItem[]>([]),[name,setName]=useState("");async function load(){setIngredients(await api("/manager/ingredients"));setAllergens(await api("/manager/allergens"))}useEffect(()=>{void load()},[]);async function add(kind:"ingredients"|"allergens"){if(name.trim().length<2)return;await api(`/manager/${kind}`,{method:"POST",body:JSON.stringify({name})});setName("");await load()}return <section className="panel"><h1>Sastojci i alergeni</h1><div className="toolbar"><label className="field">Novi naziv<input value={name} onChange={e=>setName(e.target.value)}/></label><button onClick={()=>void add("ingredients")}>Dodaj sastojak</button><button onClick={()=>void add("allergens")}>Dodaj alergen</button></div><div className="split"><div><h2>Sastojci</h2>{ingredients.map(x=><p key={x.id}>{x.name}</p>)}</div><div><h2>Alergeni</h2>{allergens.map(x=><p key={x.id}>{x.name}</p>)}</div></div></section>}
+import { useEffect, useState } from "react";
+import { api, ApiError } from "../app/api";
+import type { RefItem } from "../types";
+type Kind = "ingredients" | "allergens";
+function explain(error: unknown) { return error instanceof ApiError ? `${error.message} (${error.status})` : "Operacija nije uspjela."; }
+export default function ManagerCatalogPage(){
+  const [ingredients,setIngredients]=useState<RefItem[]>([]);
+  const [allergens,setAllergens]=useState<RefItem[]>([]);
+  const [name,setName]=useState("");
+  const [editing,setEditing]=useState<{kind:Kind;id:string;name:string}|null>(null);
+  const [error,setError]=useState("");
+  const [status,setStatus]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function load(){
+    const [i,a]=await Promise.all([api<RefItem[]>("/manager/ingredients"),api<RefItem[]>("/manager/allergens")]);
+    setIngredients(i);setAllergens(a);
+  }
+  useEffect(()=>{void load().catch(e=>setError(explain(e)));},[]);
+  async function action(run:()=>Promise<unknown>){
+    setBusy(true);setError("");setStatus("");
+    try{await run();await load();setStatus("Promjena je spremljena.");}
+    catch(e){setError(explain(e));}
+    finally{setBusy(false);}
+  }
+  function add(kind:Kind){
+    if(name.trim().length<2){setError("Naziv mora imati barem dva znaka.");return;}
+    void action(async()=>{await api(`/manager/${kind}`,{method:"POST",body:JSON.stringify({name:name.trim()})});setName("");});
+  }
+  function saveEdit(){
+    if(!editing||editing.name.trim().length<2){setError("Naziv mora imati barem dva znaka.");return;}
+    const edit=editing;
+    void action(async()=>{await api(`/manager/${edit.kind}/${edit.id}`,{method:"PUT",body:JSON.stringify({name:edit.name.trim()})});setEditing(null);});
+  }
+  function remove(kind:Kind,item:RefItem){
+    if(!window.confirm(`Izbrisati ${item.name}? Povezani sastojci/alergeni mogu biti zaštićeni.`))return;
+    void action(async()=>{await api(`/manager/${kind}/${item.id}`,{method:"DELETE"});if(editing?.id===item.id)setEditing(null);});
+  }
+  function column(kind:Kind,records:RefItem[],title:string){
+    return <div><h2>{title}</h2>{records.map(item=><div className="toolbar" key={item.id}>
+      {editing?.id===item.id&&editing.kind===kind ? <>
+        <input aria-label={`Uredi ${item.name}`} value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/>
+        <button type="button" disabled={busy} onClick={saveEdit}>Spremi</button>
+        <button type="button" className="secondary" disabled={busy} onClick={()=>setEditing(null)}>Odustani</button>
+      </> : <>
+        <span>{item.name}</span>
+        <button type="button" disabled={busy} onClick={()=>setEditing({kind,id:item.id,name:item.name})}>Uredi</button>
+        <button type="button" className="secondary" disabled={busy} onClick={()=>remove(kind,item)}>Obriši</button>
+      </>}
+    </div>)}</div>;
+  }
+  return <section className="panel"><h1>Sastojci i alergeni</h1>
+    {error&&<p className="error" role="alert">{error}</p>}{status&&<p role="status">{status}</p>}
+    <div className="toolbar"><label className="field">Novi naziv<input value={name} onChange={e=>setName(e.target.value)}/></label>
+      <button disabled={busy} onClick={()=>add("ingredients")}>Dodaj sastojak</button>
+      <button disabled={busy} onClick={()=>add("allergens")}>Dodaj alergen</button>
+    </div><div className="split">{column("ingredients",ingredients,"Sastojci")}{column("allergens",allergens,"Alergeni")}</div>
+  </section>;
+}

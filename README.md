@@ -115,49 +115,73 @@ PostgreSQL ostaje glavni izvor podataka, dok Socket.IO omogućuje pravovremeno o
 
 ---
 
-## 🚀 Lokalno pokretanje
+## 🚀 Lokalno pokretanje i demonstracija — aktualni operativni postupak
 
-Preduvjeti su Node.js 22+, npm i Docker s podrškom za Docker Compose.
+Preduvjeti: **Node.js 22+**, npm 10+, Docker Desktop s `docker compose`, Windows CMD; PostgreSQL 17-alpine dolazi kroz `docker-compose.yml`. Povijesni plan Faze 3 iznad zadržan je kao najava, a ove upute opisuju **aktualan način pokretanja**.
 
-Kloniranje repozitorija:
-
-```bash
-git clone https://github.com/ar1j4n4/Napredne-Web-Tehnologije.git
-cd Napredne-Web-Tehnologije
-```
-
-Priprema lokalne konfiguracije na Windowsu:
+**1. Provjeri baze i port prije bilo kakve naredbe koja mijenja podatke.** Standardni compose iz repozitorija mapira PostgreSQL na `localhost:5432` (ako na računalu već postoji primjerak na `55432`, u `.env` moraju biti odgovarajući URL-ovi). Ne koristi `docker compose down -v`, `prisma migrate reset` ili reset volumena.
 
 ```cmd
-copy .env.example .env
+cd /d "%USERPROFILE%\Napredne-Web-Tehnologije"
+docker compose ps
+if not exist ".env" copy ".env.example" ".env"
+notepad .env
 ```
 
-U `.env` potrebno je postaviti odgovarajuće lokalne konfiguracijske vrijednosti.
+Ako `.env` već postoji, **nemoj je prepisivati** naredbom `copy`; samo je otvori. Provjeri da `DATABASE_URL` sadrži `/mealsync` i `TEST_DATABASE_URL` `/mealsync_test`, na ispravnom **portu** iste ili odvojene PostgreSQL instance; URL-ovi **nikad** ne smiju pokazivati na istu bazu. Nemoj spremati stvarnu `.env` u Git.
 
-Instalacija ovisnosti i pokretanje baze:
+**2. Generiraj snažnu, jedinstvenu lokalnu JWT tajnu.** Javni placeholder iz `.env.example` namjerno **ne prolazi** startup validaciju. Ova naredba ispiše primjer **novog, nasumičnog** ključa; kopiraj ga u **svoju lokalnu** `.env` u polje `JWT_SECRET=` i ne dijeli ga:
 
-```bash
+```cmd
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+notepad .env
+```
+
+**NIKAD** nemoj kopirati dobiveni ključ u README, Issue, PR ili commit. Promjena JWT ključa čini sve postojeće tokene nevažećima: odjavi se i prijavi ponovno (po potrebi ukloni stari `mealsync.auth.token` iz browser localStoragea). U produkciji koristi zasebno generirani ključ kroz secrets/okoliš, a ne javni `.env.example`.
+
+**3. Postavi ovisnosti i pripremi samo potrebne strukture.** Ako je PostgreSQL već podignut, ne treba ga ponovno stvarati. Nikada ne resetiraj postojeću bazu; migracije su već povijesno primijenjene u postojećem razvojnom okruženju.
+
+```cmd
 npm ci
 npm run db:up
-```
-
-Priprema Prisma Clienta i migracija:
-
-```bash
 npm run prisma:generate
 npm run prisma:deploy
 ```
 
-Pokretanje aplikacije:
+Nakon `db:up` provjeri `docker compose ps` i poklapanje porta s `.env`. Na već popunjenoj bazi `prisma:deploy` primjenjuje **isključivo migracije koje nedostaju**; prije izvršenja na nepoznatoj bazi provjeri connection URL i napravi sigurnosnu kopiju. Ovaj QC patch **ne donosi novu migraciju**.
 
-```bash
+**4. Sigurno popuni lokalnu demo bazu (opcionalno, eksplicitno).** Seed je sada **aditivan i idempotentan**: ne briše narudžbe, porcije, korisnike ili postojeće lozinke/uloge. Dopušten je samo za lokalni host, imenovanu development/demo/test bazu, uz eksplicitnu potvrdu. Pokreni ga samo nakon provjere aktivne `DATABASE_URL`:
+
+```cmd
+set "DEMO_SEED_CONFIRM=LOCAL_ONLY"
+npm run prisma:seed
+set "DEMO_SEED_CONFIRM="
+```
+
+Ako seed ne uspije, ne nastavljaj s resetom baze. Seed koristi *Europe/Zagreb* poslovni dan i dodaje demonstracijske obroke/termine za današnji i sljedeći dan, samo kada takve stavke još ne postoje. Svi upisi izvršavaju se u jednoj transakciji. Postojeće narudžbe i njihove rezervacije ostaju nepromijenjene. Ne pokreći ga na stvarnim produkcijskim podacima.
+
+**Demo računi**, samo ako ih je seed prvi put upravo stvorio: `customer@mealsync.local`, `manager@mealsync.local`, `kitchen@mealsync.local`, početna lokalna lozinka `MealSync123!`. Ako je račun već postojao, seed **ne mijenja** njegovu lozinku, ulogu ni profil; koristi postojeće pristupne podatke. Ovo su javno poznati **samo lokalni demo računi**; ne izlagati ih internetu ili produkciji.
+
+**5. Pokreni aplikaciju i demonstriraj role**:
+
+```cmd
 npm run dev
 ```
 
-**Frontend:** `http://localhost:5173`
-**Backend:** `http://localhost:4000`
+Frontend: `http://localhost:5173`, backend: `http://localhost:4000`, health: `http://localhost:4000/api/health`. CUSTOMER: `/menu` → odaberi odgovarajući datum → košarica → kompatibilni pickup termin → prednarudžba → obavijesti/otkazivanje. MANAGER: `/manager/meals`, `/manager/catalog`, `/manager/slots`, uključujući sigurne izmjene termina. KITCHEN: `/kitchen` i dopuštene promjene statusa. Za drugu ulogu koristi odjavu i novu prijavu. Nevažeću staru sesiju možeš ukloniti kroz logout/browser storage.
 
-Dostupne funkcionalnosti ovise o trenutačno integriranim doprinosima na grani `main`.
+**6. Automatski maintenance (Faza 3) uključi isključivo namjerno.** Prema zadanim postavkama `CRON_ENABLED=false` i prikazuje se `[maintenance] disabled`; u `.env` promijeni na `CRON_ENABLED=true` **samo** za demonstraciju NO_SHOW i zatvaranja prošlih termina. Potom ponovno pokreni backend. Scheduler odmah izvršava jedan ciklus, a zatim svakih 60 sekundi; to može **trajno ažurirati status postojećih proteklih narudžbi**, pa se za sigurnu demonstraciju preporučuje zasebna lokalna demo/test baza. `NODE_ENV=test` uvijek isključuje stvarni scheduler. `SIGINT`/`SIGTERM` zaustavlja timer. **Ne omogućavaj ga olako nad postojećom razvojnom bazom s povijesnim narudžbama.**
+
+**7. Testovi — isključivo izolirana `mealsync_test` baza.** Prije naredbe `npm test` ponovno provjeri vrijednost `TEST_DATABASE_URL` u lokalnoj `.env` (host, port, DB) i uvjeri se da to nije `mealsync`. Test runner sam ponovno provjerava različitost URL-ova i zahtijeva točan naziv `mealsync_test`; testovi stvaraju i brišu testne zapise te primjenjuju migracije **samo na testnu bazu**.
+
+```cmd
+npm run prisma:generate
+npm run typecheck
+npm run build
+npm test
+```
+
+Ako u `.env` imaš drukčije portove/instance (npr. `5432`/`55432`), **najprije** potvrdi da oba URL-a pokazuju na namijenjene baze. Uobičajen razvojni `npm run dev` ne pokreće testni seed i ne briše DB zapise. Promjene manager termina sa starim narudžbama odbijaju se HTTP 409; kapacitet se ne smije spustiti ispod rezerviranog broja.
 
 ---
 

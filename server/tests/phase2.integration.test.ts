@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { createApp } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { signToken } from "../src/services/auth.service.js";
+import { businessDate } from "../src/lib/business-time.js";
 
 const app = createApp();
 const password = "TestPassword123!";
@@ -51,7 +52,7 @@ beforeEach(async () => {
     data: {
       name: "F2 acceptance obrok",
       description: "Testni obrok u izoliranoj bazi",
-      menuDate: new Date(slotStartAt.toISOString().slice(0, 10) + "T00:00:00.000Z"),
+      menuDate: new Date(businessDate(slotStartAt) + "T00:00:00.000Z"),
       availablePortions: 10,
       active: true,
     },

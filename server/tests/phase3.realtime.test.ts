@@ -22,9 +22,15 @@ describe("Phase-3 socket authentication and room isolation", () => {
   await new Promise<void>(resolve=>server.listen(0,"127.0.0.1",resolve));
   const port=(server.address() as AddressInfo).port;
   const url=`http://127.0.0.1:${port}`;
-  const alice=connect(url,{auth:{token:signToken({userId:"alice",role:"CUSTOMER"})},reconnection:false});
-  const bob=connect(url,{auth:{token:signToken({userId:"bob",role:"CUSTOMER"})},reconnection:false});
-  const chef=connect(url,{auth:{token:signToken({userId:"chef",role:"KITCHEN"})},reconnection:false});
+  await prisma.$connect();
+  const passwordHash=await bcrypt.hash("Phase3SocketTest123!",4);
+  const identities=await Promise.all(["CUSTOMER","CUSTOMER","KITCHEN"].map((role,index)=>
+    prisma.user.create({data:{name:`Socket user ${index}`,email:`socket-room-${randomUUID()}@test.local`,
+      role:role as "CUSTOMER"|"KITCHEN",passwordHash}})));
+  const [aliceUser,bobUser,chefUser]=identities;
+  const alice=connect(url,{auth:{token:signToken({userId:aliceUser.id,role:"CUSTOMER"})},reconnection:false});
+  const bob=connect(url,{auth:{token:signToken({userId:bobUser.id,role:"CUSTOMER"})},reconnection:false});
+  const chef=connect(url,{auth:{token:signToken({userId:chefUser.id,role:"KITCHEN"})},reconnection:false});
   const invalid=connect(url,{auth:{token:"fake.invalid.jwt"},reconnection:false,autoConnect:false});
   const missing=connect(url,{reconnection:false,autoConnect:false});
   const expired=connect(url,{auth:{token:jwt.sign({userId:"expired",role:"CUSTOMER"},env.JWT_SECRET,{expiresIn:-1})},reconnection:false,autoConnect:false});
@@ -37,13 +43,15 @@ describe("Phase-3 socket authentication and room isolation", () => {
    await Promise.all(rejected);
    let b=0,k=0,a=0;
    bob.on("order:updated",()=>b++);chef.on("order:updated",()=>k++);alice.on("order:updated",()=>a++);
-   emitToUser("alice","order:updated",{id:"private",status:"READY"});
+   emitToUser(aliceUser.id,"order:updated",{id:"private",status:"READY"});
    emitToKitchen("order:updated",{id:"queue",status:"READY"});
    await new Promise(ok=>setTimeout(ok,80));
    expect(a).toBe(1);expect(b).toBe(0);expect(k).toBe(1);
   } finally {
    alice.disconnect();bob.disconnect();chef.disconnect();invalid.disconnect();missing.disconnect();expired.disconnect();setRealtimeServer(null);
    await new Promise<void>(resolve=>io.close(()=>resolve()));
+   await prisma.user.deleteMany({where:{id:{in:identities.map(user=>user.id)}}});
+   await prisma.$disconnect();
   }
  });
 

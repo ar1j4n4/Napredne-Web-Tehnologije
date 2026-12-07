@@ -1,1 +1,74 @@
-import {useEffect,useState} from "react";import {api,ApiError} from "../app/api";import type {PickupSlot} from "../types";const local=(d:Date)=>{const p=(n:number)=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};export default function ManagerSlotsPage(){const[items,setItems]=useState<PickupSlot[]>([]),[startAt,setStart]=useState(local(new Date(Date.now()+3600000))),[endAt,setEnd]=useState(local(new Date(Date.now()+5400000))),[capacity,setCapacity]=useState(8),[maxOrderSize,setMax]=useState(5),[err,setErr]=useState("");async function load(){setItems(await api("/manager/slots"))}useEffect(()=>{void load()},[]);async function add(e:React.FormEvent){e.preventDefault();try{await api("/manager/slots",{method:"POST",body:JSON.stringify({startAt:new Date(startAt).toISOString(),endAt:new Date(endAt).toISOString(),capacity,maxOrderSize,open:true})});await load()}catch(x){setErr(x instanceof ApiError?x.message:"Greška")}}return <section className="panel"><h1>Pickup termini</h1>{err&&<p className="error">{err}</p>}<form onSubmit={add}><div className="split"><label>Početak<input type="datetime-local" value={startAt} onChange={e=>setStart(e.target.value)}/></label><label>Kraj<input type="datetime-local" value={endAt} onChange={e=>setEnd(e.target.value)}/></label></div><div className="split"><label>Kapacitet<input type="number" min="1" value={capacity} onChange={e=>setCapacity(Number(e.target.value))}/></label><label>Max stavki po narudžbi<input type="number" min="1" value={maxOrderSize} onChange={e=>setMax(Number(e.target.value))}/></label></div><button>Dodaj termin</button></form><div className="table-wrap"><table><tbody>{items.map(x=><tr key={x.id}><td>{new Date(x.startAt).toLocaleString()}</td><td>{x.reservedOrders}/{x.capacity}</td><td>{x.open?"otvoren":"zatvoren"}</td><td><button onClick={()=>void api(`/manager/slots/${x.id}`,{method:"PUT",body:JSON.stringify({startAt:x.startAt,endAt:x.endAt,capacity:x.capacity,maxOrderSize:x.maxOrderSize,open:!x.open})}).then(load)}>{x.open?"Zatvori":"Otvori"}</button></td></tr>)}</tbody></table></div></section>}
+import { useEffect, useState, type FormEvent } from "react";
+import { api, ApiError } from "../app/api";
+import { businessDate, nextBusinessDate, zagrebLocalInput, zagrebLocalToInstant } from "../lib/business-time";
+import type { PickupSlot } from "../types";
+type SlotForm = {startAt:string;endAt:string;capacity:number;maxOrderSize:number;open:boolean};
+const initial = ():SlotForm=>{
+  const now=new Date();
+  // Default tomorrow at Zagreb business hours, independent of browser timezone.
+  const day=nextBusinessDate(businessDate(now));
+  return {startAt:`${day}T11:00`,endAt:`${day}T11:30`,capacity:8,maxOrderSize:5,open:true};
+};
+function explain(error:unknown){return error instanceof ApiError?`${error.message} (${error.status})`:error instanceof Error?error.message:"Greška";}
+function fromSlot(slot:PickupSlot):SlotForm{return {startAt:zagrebLocalInput(new Date(slot.startAt)),endAt:zagrebLocalInput(new Date(slot.endAt)),capacity:slot.capacity,maxOrderSize:slot.maxOrderSize,open:slot.open};}
+export default function ManagerSlotsPage(){
+  const [items,setItems]=useState<PickupSlot[]>([]);
+  const [form,setForm]=useState<SlotForm>(initial);
+  const [editingId,setEditingId]=useState<string|null>(null);
+  const [error,setError]=useState("");
+  const [status,setStatus]=useState("");
+  const [busy,setBusy]=useState(false);
+  const editing=items.find(item=>item.id===editingId);
+  const hasOrders=!!editing && editing.reservedOrders>0;
+  function change<K extends keyof SlotForm>(key:K,value:SlotForm[K]){setForm(f=>({...f,[key]:value}));}
+  async function load(){setItems(await api<PickupSlot[]>("/manager/slots"));}
+  useEffect(()=>{void load().catch(e=>setError(explain(e)));},[]);
+  async function run(operation:()=>Promise<unknown>){
+    setBusy(true);setError("");setStatus("");
+    try{await operation();await load();setStatus("Promjena termina je spremljena.");}
+    catch(e){setError(explain(e));}
+    finally{setBusy(false);}
+  }
+  function payload(value:SlotForm){
+    return {...value,startAt:zagrebLocalToInstant(value.startAt).toISOString(),endAt:zagrebLocalToInstant(value.endAt).toISOString()};
+  }
+  function save(event:FormEvent){
+    event.preventDefault();
+    // Conversion deliberately rejects skipped/repeated DST wall times.
+    let body:ReturnType<typeof payload>;
+    try{body=payload(form);if(Date.parse(body.endAt)<=Date.parse(body.startAt))throw new Error("Kraj mora biti nakon početka.");}
+    catch{setError("Neispravno ili dvosmisleno zagrebačko vrijeme (DST). Provjerite početak i kraj.");return;}
+    void run(async()=>{
+      await api(editingId?`/manager/slots/${editingId}`:"/manager/slots",{method:editingId?"PUT":"POST",body:JSON.stringify(body)});
+      setEditingId(null);setForm(initial());
+    });
+  }
+  function toggle(slot:PickupSlot){
+    void run(()=>api(`/manager/slots/${slot.id}`,{method:"PUT",body:JSON.stringify({startAt:slot.startAt,endAt:slot.endAt,capacity:slot.capacity,maxOrderSize:slot.maxOrderSize,open:!slot.open})}));
+  }
+  function remove(slot:PickupSlot){
+    if(!window.confirm("Trajno obrisati termin bez povijesti narudžbi?"))return;
+    void run(async()=>{await api(`/manager/slots/${slot.id}`,{method:"DELETE"});if(editingId===slot.id){setEditingId(null);setForm(initial());}});
+  }
+  return <section className="panel"><h1>Pickup termini</h1>
+    <p>Vrijeme se unosi u zoni Europe/Zagreb. Termin s poviješću narudžbi ne smije promijeniti vrijeme ili maksimalnu veličinu; backend provjerava i otkazane narudžbe.</p>
+    {error&&<p className="error" role="alert">{error}</p>}{status&&<p role="status">{status}</p>}
+    <form onSubmit={save}><h2>{editingId?"Uredi termin":"Dodaj termin"}</h2>
+      <div className="split"><label>Početak<input type="datetime-local" required value={form.startAt} disabled={busy||hasOrders} onChange={e=>change("startAt",e.target.value)}/></label>
+        <label>Kraj<input type="datetime-local" required value={form.endAt} disabled={busy||hasOrders} onChange={e=>change("endAt",e.target.value)}/></label></div>
+      <div className="split"><label>Kapacitet<input type="number" min="1" max="500" required value={form.capacity} disabled={busy} onChange={e=>change("capacity",Number(e.target.value))}/></label>
+        <label>Max porcija po narudžbi<input type="number" min="1" max="50" required value={form.maxOrderSize} disabled={busy||hasOrders} onChange={e=>change("maxOrderSize",Number(e.target.value))}/></label></div>
+      <label>Otvoren <input type="checkbox" checked={form.open} disabled={busy} onChange={e=>change("open",e.target.checked)}/></label>
+      <div className="toolbar"><button type="submit" disabled={busy}>{editingId?"Spremi termin":"Dodaj termin"}</button>
+        {editingId&&<button type="button" className="secondary" disabled={busy} onClick={()=>{setEditingId(null);setForm(initial());}}>Odustani</button>}</div>
+    </form>
+    <div className="table-wrap"><table><thead><tr><th>Termin (Zagreb)</th><th>Rezervacije</th><th>Status</th><th>Akcije</th></tr></thead><tbody>
+      {items.map(slot=><tr key={slot.id}><td>{new Date(slot.startAt).toLocaleString("hr-HR",{timeZone:"Europe/Zagreb"})}</td>
+        <td>{slot.reservedOrders}/{slot.capacity}</td><td>{slot.open?"otvoren":"zatvoren"}</td>
+        <td><div className="toolbar"><button type="button" disabled={busy} onClick={()=>{setEditingId(slot.id);setForm(fromSlot(slot));}}>Uredi</button>
+          <button type="button" disabled={busy} onClick={()=>toggle(slot)}>{slot.open?"Zatvori":"Otvori"}</button>
+          <button type="button" className="secondary" disabled={busy||slot.reservedOrders>0} onClick={()=>remove(slot)}>Obriši</button>
+        </div></td></tr>)}
+      </tbody></table></div>
+  </section>;
+}

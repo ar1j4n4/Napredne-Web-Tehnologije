@@ -4,6 +4,7 @@ import { createNotification } from "./notification.service.js";
 import { assertKitchenTransition, canCustomerCancel } from "./order-state.js";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../lib/errors.js";
+import { businessDate } from "../lib/business-time.js";
 
 export type BasicOrderInput = { pickupSlotId: string; items: { mealId: string; quantity: number }[] };
 type Database = PrismaClient;
@@ -61,7 +62,7 @@ export async function createBasicOrder(userId: string, input: BasicOrderInput, i
         for (const i of items) {
           const meal = await tx.meal.findUnique({ where: { id: i.mealId } });
           if (!meal) throw new AppError(404, "MEAL_NOT_FOUND", "Jedan od obroka ne postoji.");
-          if (meal.menuDate.toISOString().slice(0, 10) !== slot.startAt.toISOString().slice(0, 10)) {
+          if (meal.menuDate.toISOString().slice(0, 10) !== businessDate(slot.startAt)) {
             throw new AppError(409, "MEAL_SLOT_DATE_MISMATCH", "Obrok i termin moraju pripadati istom danu.");
           }
           const updated = await tx.meal.updateMany({

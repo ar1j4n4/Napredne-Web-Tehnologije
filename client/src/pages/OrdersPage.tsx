@@ -47,7 +47,7 @@ export default function OrdersPage() {
         )}
         {!error && orders.map((order) => (
           <article className="meal-card" key={order.id}>
-            <p><span className="status">{order.status}</span> · Preuzimanje: {new Date(order.pickupSlot.startAt).toLocaleString()}</p>
+            <p><span className="status">{order.status}</span> · Preuzimanje: {new Date(order.pickupSlot.startAt).toLocaleString("hr-HR",{timeZone:"Europe/Zagreb"})}</p>
             <p>Ukupno porcija: {order.totalQuantity}</p>
             {order.status === "CONFIRMED" && new Date(order.pickupSlot.startAt) > new Date() && (
               <button type="button" disabled={busyOrderId !== null} onClick={() => void cancelOrder(order.id)}>

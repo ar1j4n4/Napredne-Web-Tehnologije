@@ -59,7 +59,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       ...(body == null ? {} : { body: typeof body === "string" ? JSON.parse(body) : body }),
     });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401 && token) {
+    if (error instanceof ApiError && error.status === 401 && token &&
+      window.localStorage.getItem("mealsync.auth.token") === token) {
       window.localStorage.removeItem("mealsync.auth.token");
       window.localStorage.removeItem("mealsync_cart");
       if (window.location.pathname !== "/login") window.location.replace("/login");

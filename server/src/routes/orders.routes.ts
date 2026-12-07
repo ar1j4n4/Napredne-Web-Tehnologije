@@ -1,1 +1,32 @@
-import {Router} from "express";import {z} from "zod";import {prisma} from "../lib/prisma.js";import {requireAuth,requireRole} from "../middleware/auth.js";import {createBasicOrder} from "../services/order.service.js";import {AppError} from "../lib/errors.js";const r=Router();r.use(requireAuth,requireRole("CUSTOMER"));const body=z.object({pickupSlotId:z.string().min(1),items:z.array(z.object({mealId:z.string().min(1),quantity:z.number().int().min(1).max(20)})).min(1).max(20)});r.post("/",async(q,s)=>s.status(201).json(await createBasicOrder(q.auth!.userId,body.parse(q.body))));r.get("/",async(q,s)=>s.json(await prisma.order.findMany({where:{userId:q.auth!.userId},include:{pickupSlot:true,items:true},orderBy:{createdAt:"desc"}})));r.get("/:id",async(q,s)=>{const o=await prisma.order.findFirst({where:{id:q.params.id,userId:q.auth!.userId},include:{pickupSlot:true,items:true}});if(!o)throw new AppError(404,"ORDER_NOT_FOUND","Narudžba ne postoji.");s.json(o)});export default r;
+import { Router } from "express";
+import { z } from "zod";
+import { prisma } from "../lib/prisma.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+import { createBasicOrder } from "../services/order.service.js";
+import { AppError } from "../lib/errors.js";
+const r = Router();
+r.use(requireAuth, requireRole("CUSTOMER"));
+const body = z.object({ pickupSlotId: z.string().min(1), items: z.array(z.object({
+  mealId: z.string().min(1), quantity: z.number().int().min(1).max(20)
+})).min(1).max(20) });
+r.post("/", async (req, res) => {
+  const key = req.get("Idempotency-Key");
+  if (key !== undefined && !/^[a-zA-Z0-9._:-]{8,128}$/.test(key)) {
+    throw new AppError(400, "INVALID_IDEMPOTENCY_KEY", "Ključ mora imati 8–128 dopuštenih znakova.");
+  }
+  const result = await createBasicOrder(req.auth!.userId, body.parse(req.body), key);
+  // Preserve Phase-2 response shape. A replay uses 200; new order uses 201.
+  res.setHeader("Idempotency-Replayed", String(result.replayed));
+  res.status(result.replayed ? 200 : 201).json(result.order);
+});
+r.get("/", async (req, res) => res.json(await prisma.order.findMany({
+  where: { userId: req.auth!.userId }, include: { pickupSlot: true, items: true }, orderBy: { createdAt: "desc" }
+})));
+r.get("/:id", async (req, res) => {
+  const order = await prisma.order.findFirst({
+    where: { id: req.params.id, userId: req.auth!.userId }, include: { pickupSlot: true, items: true }
+  });
+  if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Narudžba ne postoji.");
+  res.json(order);
+});
+export default r;

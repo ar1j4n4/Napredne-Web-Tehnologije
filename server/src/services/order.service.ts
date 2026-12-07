@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Prisma, OrderStatus, type PrismaClient } from "@prisma/client";
+import { createNotification } from "./notification.service.js";
 import { assertKitchenTransition, canCustomerCancel } from "./order-state.js";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../lib/errors.js";
@@ -68,12 +69,18 @@ export async function createBasicOrder(userId: string, input: BasicOrderInput, i
           if (updated.count !== 1) throw new AppError(409, "MEAL_UNAVAILABLE", `${meal.name} nema dovoljno dostupnih porcija.`);
           snapshots.push({ ...i, mealNameSnapshot: meal.name });
         }
-        return tx.order.create({
+        const created = await tx.order.create({
           data: { userId, pickupSlotId: slot.id, totalQuantity: total,
             idempotencyKey: idempotencyKey ?? null, requestFingerprint: idempotencyKey ? requestFingerprint : null,
             items: { create: snapshots } },
           include: orderInclude
         });
+        await createNotification(tx, { userId, type: "ORDER_CONFIRMED", message: `Narudžba ${created.id} je potvrđena.`,
+          eventKey: `order:${created.id}:confirmed:inapp` });
+        // DB-only simulated email: never sends to a real address.
+        await createNotification(tx, { userId, type: "ORDER_CONFIRMATION_EMAIL", message: `Simulirana potvrda ${created.id}.`,
+          channel: "SIMULATED_EMAIL", eventKey: `order:${created.id}:confirmed:sim-email` });
+        return created;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 10000 });
       return { order: created, replayed: false };
     } catch (error) {
@@ -118,6 +125,8 @@ export async function cancelOrderAtomic(userId: string, orderId: string, db: Dat
         if (released.count !== 1) throw new AppError(409, "RESERVATION_INCONSISTENT", "Rezervirani kapacitet nije konzistentan.");
         const changed = await tx.order.update({ where: { id: order.id },
           data: { status: OrderStatus.CANCELLED, cancelledAt: new Date() }, include: orderInclude });
+        await createNotification(tx, { userId, type: "ORDER_CANCELLED", message: `Narudžba ${order.id} je otkazana.`,
+          eventKey: `order:${order.id}:cancelled:inapp` });
         return { order: changed, replayed: false };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 10000 });
     } catch (error) {
@@ -138,8 +147,12 @@ export async function updateKitchenStatus(orderId: string, next: OrderStatus, db
         const order = await tx.order.findUnique({ where: { id: orderId }, include: orderInclude });
         if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Narudžba ne postoji.");
         assertKitchenTransition(order.status, next);
-        return tx.order.update({ where: { id: orderId }, data: { status: next },
+        if (order.pickupSlot.endAt <= new Date()) throw new AppError(409, "PICKUP_EXPIRED", "Termin preuzimanja je istekao.");
+        const changed = await tx.order.update({ where: { id: orderId }, data: { status: next },
           include: { ...orderInclude, user: { select: { id: true, name: true } } } });
+        await createNotification(tx, { userId: order.userId, type: `ORDER_${next}`,
+          message: `Status narudžbe ${order.id}: ${next}.`, eventKey: `order:${order.id}:status:${next}:inapp` });
+        return changed;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 10000 });
     } catch (error) {
       if (isRetryable(error) && attempt < 4) continue;

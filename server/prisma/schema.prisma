@@ -16,6 +16,13 @@ enum OrderStatus {
   PREPARING
   READY
   PICKED_UP
+  CANCELLED
+  NO_SHOW
+}
+
+enum NotificationChannel {
+  IN_APP
+  SIMULATED_EMAIL
 }
 
 model User {
@@ -25,6 +32,7 @@ model User {
   passwordHash String
   role Role @default(CUSTOMER)
   orders Order[]
+  notifications Notification[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -91,11 +99,15 @@ model Order {
   pickupSlotId String
   status OrderStatus @default(CONFIRMED)
   totalQuantity Int
+  idempotencyKey String?
+  requestFingerprint String?
+  cancelledAt DateTime?
   user User @relation(fields:[userId], references:[id], onDelete:Restrict)
   pickupSlot PickupSlot @relation(fields:[pickupSlotId], references:[id], onDelete:Restrict)
   items OrderItem[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([status, createdAt])
 }
@@ -108,4 +120,18 @@ model OrderItem {
   order Order @relation(fields:[orderId], references:[id], onDelete:Cascade)
   meal Meal @relation(fields:[mealId], references:[id], onDelete:Restrict)
   @@index([orderId])
+}
+
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  type String
+  message String
+  channel NotificationChannel @default(IN_APP)
+  readAt DateTime?
+  eventKey String @unique
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { Prisma, type PrismaClient } from "@prisma/client";
+import { Prisma, OrderStatus, type PrismaClient } from "@prisma/client";
+import { assertKitchenTransition, canCustomerCancel } from "./order-state.js";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../lib/errors.js";
 
@@ -91,4 +92,60 @@ export async function createBasicOrder(userId: string, input: BasicOrderInput, i
     }
   }
   throw new AppError(409, "CONCURRENCY_CONFLICT", "Sustav je zauzet. Ponovite zahtjev.");
+}
+
+/** The row lock serializes double cancellation against a concurrent kitchen transition. */
+export async function cancelOrderAtomic(userId: string, orderId: string, db: Database = prisma) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await db.$transaction(async tx => {
+        const locked = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`);
+        if (!locked.length) throw new AppError(404, "ORDER_NOT_FOUND", "Narudžba ne postoji.");
+        const order = await tx.order.findFirst({ where: { id: orderId, userId }, include: orderInclude });
+        if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Narudžba ne postoji.");
+        if (order.status === OrderStatus.CANCELLED) return { order, replayed: true };
+        if (!canCustomerCancel(order.status, order.pickupSlot.startAt)) {
+          throw new AppError(409, "CANCEL_NOT_ALLOWED", "Otkazivanje više nije dopušteno.");
+        }
+        // Same transaction as order transition; subsequent cancellation cannot return resources again.
+        for (const item of order.items) {
+          await tx.meal.update({ where: { id: item.mealId }, data: { availablePortions: { increment: item.quantity } } });
+        }
+        const released = await tx.pickupSlot.updateMany({
+          where: { id: order.pickupSlotId, reservedOrders: { gt: 0 } },
+          data: { reservedOrders: { decrement: 1 } }
+        });
+        if (released.count !== 1) throw new AppError(409, "RESERVATION_INCONSISTENT", "Rezervirani kapacitet nije konzistentan.");
+        const changed = await tx.order.update({ where: { id: order.id },
+          data: { status: OrderStatus.CANCELLED, cancelledAt: new Date() }, include: orderInclude });
+        return { order: changed, replayed: false };
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 10000 });
+    } catch (error) {
+      if (isRetryable(error) && attempt < 4) continue;
+      if (isRetryable(error)) throw new AppError(409, "CONCURRENCY_CONFLICT", "Otkazivanje je u konfliktu. Pokušajte ponovno.");
+      throw error;
+    }
+  }
+  throw new AppError(409, "CONCURRENCY_CONFLICT", "Otkazivanje je u konfliktu.");
+}
+
+export async function updateKitchenStatus(orderId: string, next: OrderStatus, db: Database = prisma) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await db.$transaction(async tx => {
+        const locked = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`);
+        if (!locked.length) throw new AppError(404, "ORDER_NOT_FOUND", "Narudžba ne postoji.");
+        const order = await tx.order.findUnique({ where: { id: orderId }, include: orderInclude });
+        if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Narudžba ne postoji.");
+        assertKitchenTransition(order.status, next);
+        return tx.order.update({ where: { id: orderId }, data: { status: next },
+          include: { ...orderInclude, user: { select: { id: true, name: true } } } });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 10000 });
+    } catch (error) {
+      if (isRetryable(error) && attempt < 4) continue;
+      if (isRetryable(error)) throw new AppError(409, "CONCURRENCY_CONFLICT", "Status je u konfliktu. Pokušajte ponovno.");
+      throw error;
+    }
+  }
+  throw new AppError(409, "CONCURRENCY_CONFLICT", "Status je u konfliktu.");
 }

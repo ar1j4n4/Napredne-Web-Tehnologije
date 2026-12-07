@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { createBasicOrder } from "../services/order.service.js";
+import { createBasicOrder, cancelOrderAtomic } from "../services/order.service.js";
 import { AppError } from "../lib/errors.js";
 const r = Router();
 r.use(requireAuth, requireRole("CUSTOMER"));
@@ -22,6 +22,11 @@ r.post("/", async (req, res) => {
 r.get("/", async (req, res) => res.json(await prisma.order.findMany({
   where: { userId: req.auth!.userId }, include: { pickupSlot: true, items: true }, orderBy: { createdAt: "desc" }
 })));
+r.post("/:id/cancel", async (req, res) => {
+  const result = await cancelOrderAtomic(req.auth!.userId, req.params.id);
+  res.setHeader("Idempotency-Replayed", String(result.replayed));
+  res.json(result.order);
+});
 r.get("/:id", async (req, res) => {
   const order = await prisma.order.findFirst({
     where: { id: req.params.id, userId: req.auth!.userId }, include: { pickupSlot: true, items: true }

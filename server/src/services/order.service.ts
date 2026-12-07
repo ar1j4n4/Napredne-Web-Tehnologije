@@ -18,7 +18,9 @@ function fingerprint(input: BasicOrderInput) {
   return createHash("sha256").update(JSON.stringify({ slot: input.pickupSlotId, items: normalized(input) })).digest("hex");
 }
 function isRetryable(error: unknown) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
+  return error instanceof Prisma.PrismaClientKnownRequestError &&
+    (error.code === "P2034" ||
+      (error.code === "P2010" && error.meta?.code === "40001"));
 }
 function isUniqueConflict(error: unknown) {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";

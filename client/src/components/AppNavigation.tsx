@@ -20,8 +20,17 @@ export default function AppNavigation() {
         <NavLink to="/menu">Jelovnik</NavLink>
         {status === "authenticated" && user ? (
           <>
-            <NavLink to={ROLE_HOME_PATH[user.role]}>{ROLE_LABEL[user.role]}</NavLink>
-            <NavLink to="/profile">Profil</NavLink>
+            {user.role !== "CUSTOMER" && (
+  <NavLink to={ROLE_HOME_PATH[user.role]}>
+    {ROLE_LABEL[user.role]}
+  </NavLink>
+)}
+
+{user.role !== "CUSTOMER" && (
+  <NavLink to="/dashboard">Pregled</NavLink>
+)}
+
+<NavLink to="/profile">Profil</NavLink>
             <button className="nav-button" type="button" onClick={logout}>Odjava</button>
           </>
         ) : (

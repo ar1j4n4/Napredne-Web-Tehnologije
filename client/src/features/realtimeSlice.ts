@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+
 const slice=createSlice({
  name:"realtime",
  initialState:{connected:false,revision:0,orderRevision:0,notificationRevision:0,error:null as string|null},
@@ -11,5 +12,6 @@ const slice=createSlice({
   resetRealtime(state){state.connected=false;state.error=null;state.revision=0;state.orderRevision=0;state.notificationRevision=0;}
  }
 });
+
 export const {socketConnected,socketDisconnected,socketError,orderChanged,notificationChanged,resetRealtime}=slice.actions;
 export default slice.reducer;

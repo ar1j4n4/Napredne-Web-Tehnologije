@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { updateProfile } from "../features/auth/authSlice";
 import { ROLE_LABEL } from "../features/auth/types";
+import { showToast } from "../lib/toast";
+import { formatDateTimeHr } from "../lib/date-format";
 
 export default function ProfilePage() {
   const dispatch = useAppDispatch();
@@ -19,8 +21,11 @@ export default function ProfilePage() {
     event.preventDefault();
     setSavedMessage("");
     try {
-      await dispatch(updateProfile({ name: name.trim(), email: email.trim() })).unwrap();
+      await dispatch(
+        updateProfile({ name: name.trim(), email: email.trim() }),
+      ).unwrap();
       setSavedMessage("Promjene profila su spremljene.");
+      showToast("Promjene profila su spremljene.");
     } catch {
       // The rejected thunk stores an API message in Redux for the form to show.
     }
@@ -33,18 +38,49 @@ export default function ProfilePage() {
       <section className="panel auth-panel">
         <p className="eyebrow">{ROLE_LABEL[user.role]}</p>
         <h1>Moj profil</h1>
-        <p className="status">Uloga računa: <strong>{user.role}</strong></p>
-        {user.createdAt && <p className="status">Član od: {new Date(user.createdAt).toLocaleDateString("hr-HR")}</p>}
+        <p className="status">
+          Uloga računa: <strong>{user.role}</strong>
+        </p>
+        {user.createdAt && (
+          <p className="status">
+            Član od: {formatDateTimeHr(user.createdAt).split(" ")[0]}
+          </p>
+        )}
         <form className="form-grid" onSubmit={(event) => void submit(event)}>
-          <label className="field">Ime i prezime
-            <input autoComplete="name" minLength={2} maxLength={80} required value={name} onChange={(event) => setName(event.target.value)} />
+          <label className="field">
+            Ime i prezime
+            <input
+              autoComplete="name"
+              minLength={2}
+              maxLength={80}
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
-          <label className="field">Email
-            <input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          <label className="field">
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
           </label>
-          {error && <p className="error" role="alert">{error}</p>}
-          {savedMessage && <p className="success" role="status">{savedMessage}</p>}
-          <button type="submit" disabled={savingProfile}>{savingProfile ? "Spremanje…" : "Spremi profil"}</button>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          {savedMessage && (
+            <p className="success" role="status">
+              {savedMessage}
+            </p>
+          )}
+          <button type="submit" disabled={savingProfile}>
+            {savingProfile ? "Spremanje…" : "Spremi profil"}
+          </button>
         </form>
       </section>
     </main>

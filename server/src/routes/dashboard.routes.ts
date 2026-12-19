@@ -1,0 +1,148 @@
+import { OrderStatus } from "@prisma/client";
+import { Router } from "express";
+import { prisma } from "../lib/prisma.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+import { z } from "zod";
+import { nextBusinessDate, zagrebLocalToInstant } from "../lib/business-time.js";
+
+const router = Router();
+
+router.use(requireAuth, requireRole("MANAGER", "KITCHEN"));
+
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+const querySchema = z.object({
+  from: date.optional(),
+  to: date.optional(),
+}).refine(
+  value =>
+    (!value.from && !value.to) ||
+    (!!value.from && !!value.to && value.from <= value.to),
+  "Neispravan raspon datuma."
+);
+
+router.get("/", async (req, res) => {
+  const query = querySchema.parse(req.query);
+  const now = new Date();
+
+  const filtered = !!query.from && !!query.to;
+
+  const range = filtered
+    ? {
+        gte: zagrebLocalToInstant(`${query.from}T00:00`),
+        lt: zagrebLocalToInstant(
+          `${nextBusinessDate(query.to!)}T00:00`
+        ),
+      }
+    : undefined;
+
+  const [groups, slots] = await Promise.all([
+    prisma.order.groupBy({
+      by: ["status"],
+
+      where: range
+        ? {
+            pickupSlot: {
+              is: { startAt: range },
+            },
+          }
+        : undefined,
+
+      _count: { _all: true },
+      _sum: { totalQuantity: true },
+    }),
+
+    prisma.pickupSlot.findMany({
+      where: range
+        ? { startAt: range }
+        : {
+            startAt: { gt: now },
+            archivedAt: null,
+            open: true,
+          },
+
+      orderBy: { startAt: "asc" },
+
+      select: {
+        id: true,
+        startAt: true,
+        endAt: true,
+        capacity: true,
+        reservedOrders: true,
+        open: true,
+      },
+    }),
+  ]);
+
+  const statuses = Object.values(OrderStatus);
+
+  const orders = Object.fromEntries(
+    statuses.map(status => {
+      const group = groups.find(x => x.status === status);
+
+      return [
+        status,
+        {
+          count: group?._count._all ?? 0,
+          portions: group?._sum.totalQuantity ?? 0,
+        },
+      ];
+    })
+  ) as Record<
+    OrderStatus,
+    { count: number; portions: number }
+  >;
+
+  const pickedUp = orders.PICKED_UP.portions;
+  const noShow = orders.NO_SHOW.portions;
+  const completed = pickedUp + noShow;
+
+  const capacity = slots.reduce(
+    (acc, slot) => {
+      acc.total += slot.capacity;
+      acc.reserved += slot.reservedOrders;
+      acc.free += Math.max(
+        0,
+        slot.capacity - slot.reservedOrders
+      );
+
+      return acc;
+    },
+    { total: 0, reserved: 0, free: 0 }
+  );
+
+  res.json({
+    role: req.auth!.role,
+    scope: "ALL",
+    period: filtered
+      ? { from: query.from, to: query.to }
+      : null,
+
+    capacity,
+
+    slots: slots.map(slot => ({
+      ...slot,
+      free: Math.max(
+        0,
+        slot.capacity - slot.reservedOrders
+      ),
+    })),
+
+    orders,
+
+    waste: {
+      pickedUpPortions: pickedUp,
+      noShowPortions: noShow,
+
+      pickedUpPercent: completed
+        ? Math.round((pickedUp / completed) * 100)
+        : 0,
+
+      noShowPercent: completed
+        ? Math.round((noShow / completed) * 100)
+        : 0,
+    },
+  });
+});
+
+export default router;

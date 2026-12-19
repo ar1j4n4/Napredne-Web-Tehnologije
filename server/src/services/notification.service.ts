@@ -1,5 +1,7 @@
 import type { NotificationChannel, Prisma, PrismaClient } from "@prisma/client";
+
 export type DatabaseTransaction = Prisma.TransactionClient | PrismaClient;
+
 export async function createNotification(db: DatabaseTransaction, args: {
   userId: string; type: string; message: string; eventKey: string; channel?: NotificationChannel
 }) {

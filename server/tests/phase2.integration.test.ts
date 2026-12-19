@@ -157,7 +157,7 @@ describe("Phase-2 narudzbe i kitchen", () => {
     expect(otherOrders.body).toHaveLength(0);
   });
 
-  it("KITCHEN trajno napreduje CONFIRMED -> PREPARING -> READY -> PICKED_UP", async () => {
+  it("KITCHEN odbija preranu pripremu i preuzimanje", async () => {
     const created = await postOrder(customer);
     expect(created.status).toBe(201);
     const id = created.body.id as string;
@@ -166,16 +166,52 @@ describe("Phase-2 narudzbe i kitchen", () => {
     expect(first.body.map((order: { id: string }) => order.id)).toContain(id);
     expect((await request(app).patch(`/api/kitchen/orders/${id}/status`).set("Authorization", auth(customer)).send({ status: "PREPARING" })).status).toBe(403);
     expect((await request(app).patch(`/api/kitchen/orders/${id}/status`).set("Authorization", auth(kitchen)).send({ status: "READY" })).status).toBe(409);
-    for (const status of ["PREPARING", "READY", "PICKED_UP"] as const) {
-      const changed = await request(app).patch(`/api/kitchen/orders/${id}/status`)
-        .set("Authorization", auth(kitchen)).send({ status });
-      expect(changed.status).toBe(200);
-      expect(changed.body.status).toBe(status);
-      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).status).toBe(status);
+
+    const slot = await prisma.pickupSlot.findUniqueOrThrow({
+      where: { id: slotId },
+    });
+
+    const canPrepareToday =
+      businessDate(new Date()) === businessDate(slot.startAt);
+
+    const preparing = await request(app)
+      .patch(`/api/kitchen/orders/${id}/status`)
+      .set("Authorization", auth(kitchen))
+      .send({ status: "PREPARING" });
+
+    expect(preparing.status).toBe(
+      canPrepareToday ? 200 : 409
+    );
+
+    if (canPrepareToday) {
+      const ready = await request(app)
+        .patch(`/api/kitchen/orders/${id}/status`)
+        .set("Authorization", auth(kitchen))
+        .send({ status: "READY" });
+
+      expect(ready.status).toBe(200);
+
+      const earlyPickup = await request(app)
+        .patch(`/api/kitchen/orders/${id}/status`)
+        .set("Authorization", auth(kitchen))
+        .send({ status: "PICKED_UP" });
+
+      expect(earlyPickup.status).toBe(409);
+
+      expect(earlyPickup.body.error.code).toBe(
+        "PICKUP_NOT_STARTED"
+      );
     }
-    const last = await request(app).get("/api/kitchen/orders").set("Authorization", auth(kitchen));
+
+    const last = await request(app)
+      .get("/api/kitchen/orders")
+      .set("Authorization", auth(kitchen));
+
     expect(last.status).toBe(200);
-    expect(last.body.map((order: { id: string }) => order.id)).not.toContain(id);
+
+    expect(
+      last.body.map((order: { id: string }) => order.id)
+    ).toContain(id);
   });
 
   it("nevaljana promjena statusa: 400/404/409", async () => {

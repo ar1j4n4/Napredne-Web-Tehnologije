@@ -7,6 +7,7 @@ export type User = {
   role: Role;
   createdAt?: string;
 };
+
 export type RefItem = { id: string; name: string };
 export type Meal = {
   id: string;
@@ -19,7 +20,11 @@ export type Meal = {
   allergens?: RefItem[];
   createdAt: string;
   updatedAt: string;
+  hasActiveOrders?: boolean;
+  archivedAt?: string | null;
+  imageUrl?: string | null;
 };
+
 export type MenuResponse = { date: string; items: Meal[] };
 export type PickupSlot = {
   id: string;
@@ -29,7 +34,10 @@ export type PickupSlot = {
   reservedOrders: number;
   maxOrderSize: number;
   open: boolean;
+  hasActiveOrders?: boolean;
+  archivedAt?: string | null;
 };
+
 export type OrderStatus = "CONFIRMED" | "PREPARING" | "READY" | "PICKED_UP" | "CANCELLED" | "NO_SHOW";
 export type OrderItem = {
   id: string;
@@ -37,8 +45,10 @@ export type OrderItem = {
   quantity: number;
   mealNameSnapshot: string;
 };
+
 export type Order = {
   id: string;
+  displayCode: string;
   status: OrderStatus;
   totalQuantity: number;
   createdAt: string;

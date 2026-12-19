@@ -8,3 +8,4 @@ server/dist/
 coverage/
 .DS_Store
 *.log
+server/uploads/

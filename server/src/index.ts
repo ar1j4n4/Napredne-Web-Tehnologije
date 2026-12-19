@@ -9,7 +9,9 @@ import { startMaintenanceScheduler } from "./jobs/scheduler.js";
 const app = createApp();
 const server = createServer(app);
 const io = new Server(server,{cors:{origin:env.CLIENT_URL}});
+
 configureSockets(io);
+
 server.listen(env.PORT, () => {
   console.log(`MealSync API sluša na http://localhost:${env.PORT}`);
 });

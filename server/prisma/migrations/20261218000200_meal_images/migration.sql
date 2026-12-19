@@ -1,0 +1,2 @@
+ALTER TABLE "Meal"
+ADD COLUMN "imageFileName" VARCHAR(64);

@@ -11,6 +11,7 @@ type ApiRequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   token?: string | null;
 };
+
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { body, token, headers: suppliedHeaders, ...requestOptions } = options;
   const headers = new Headers(suppliedHeaders);
@@ -36,6 +37,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new ApiError("NETWORK_ERROR", "Nije moguće povezati se s poslužiteljem.", 0);
   }
 }
+
 export function apiGet<T>(path: string, token?: string | null): Promise<T> {
   return apiRequest<T>(path, { method: "GET", token });
 }
@@ -67,4 +69,49 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     }
     throw error;
   }
+}
+
+export async function uploadMealJpeg(
+  mealId: string,
+  file: File
+): Promise<{ imageUrl: string }> {
+  const token = window.localStorage.getItem(
+    "mealsync.auth.token"
+  );
+
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${API_URL}/api/manager/meals/${encodeURIComponent(mealId)}/image`,
+      {
+        method: "PUT",
+
+        headers: {
+          Authorization: `Bearer ${token ?? ""}`,
+          "Content-Type": "image/jpeg",
+        },
+
+        body: file,
+      }
+    );
+  } catch {
+    throw new ApiError(
+      "NETWORK_ERROR",
+      "Prijenos slike nije uspio.",
+      0
+    );
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new ApiError(
+      data?.error?.code ?? "UPLOAD_ERROR",
+      data?.error?.message ?? "Prijenos slike nije uspio.",
+      response.status
+    );
+  }
+
+  return data as { imageUrl: string };
 }

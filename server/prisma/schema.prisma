@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -11,6 +12,7 @@ enum Role {
   KITCHEN
   MANAGER
 }
+
 enum OrderStatus {
   CONFIRMED
   PREPARING
@@ -44,6 +46,9 @@ model Meal {
   menuDate DateTime @db.Date
   availablePortions Int
   active Boolean @default(true)
+  archivedAt DateTime?
+  imageData Bytes?
+  imageUpdatedAt DateTime?
   ingredients MealIngredient[]
   allergens MealAllergen[]
   orderItems OrderItem[]
@@ -52,6 +57,7 @@ model Meal {
   @@index([menuDate, active])
   @@index([name])
 }
+
 model Ingredient {
   id String @id @default(cuid())
   name String @unique
@@ -59,6 +65,7 @@ model Ingredient {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
 model Allergen {
   id String @id @default(cuid())
   name String @unique
@@ -66,6 +73,7 @@ model Allergen {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
 model MealIngredient {
   mealId String
   ingredientId String
@@ -73,6 +81,7 @@ model MealIngredient {
   ingredient Ingredient @relation(fields:[ingredientId], references:[id], onDelete:Cascade)
   @@id([mealId, ingredientId])
 }
+
 model MealAllergen {
   mealId String
   allergenId String
@@ -80,6 +89,7 @@ model MealAllergen {
   allergen Allergen @relation(fields:[allergenId], references:[id], onDelete:Cascade)
   @@id([mealId, allergenId])
 }
+
 model PickupSlot {
   id String @id @default(cuid())
   startAt DateTime
@@ -88,13 +98,16 @@ model PickupSlot {
   reservedOrders Int @default(0)
   maxOrderSize Int @default(5)
   open Boolean @default(true)
+  archivedAt DateTime?
   orders Order[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([startAt, open])
 }
+
 model Order {
   id String @id @default(cuid())
+  displayCode String @unique @db.VarChar(10)
   userId String
   pickupSlotId String
   status OrderStatus @default(CONFIRMED)
@@ -111,6 +124,7 @@ model Order {
   @@index([userId, createdAt])
   @@index([status, createdAt])
 }
+
 model OrderItem {
   id String @id @default(cuid())
   orderId String

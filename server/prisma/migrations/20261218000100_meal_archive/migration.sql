@@ -1,0 +1,2 @@
+ALTER TABLE "Meal"
+ADD COLUMN "archivedAt" TIMESTAMP(3);

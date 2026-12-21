@@ -17,7 +17,8 @@
     "prisma:migrate": "dotenv -e .env -- npm run prisma:migrate -w server",
     "prisma:deploy": "dotenv -e .env -- npm run prisma:deploy -w server",
     "prisma:seed": "dotenv -e .env -- npm run prisma:seed -w server",
-    "test": "dotenv -e .env -- npm run test:integration -w server"
+    "test": "dotenv -e .env -- npm run test:integration -w server",
+    "test:unit": "dotenv -e .env -- npm run test:unit -w server"
   },
   "devDependencies": {
     "concurrently": "9.1.2",

@@ -14,6 +14,7 @@
     "prisma:seed": "tsx prisma/seed.ts",
     "test": "tsx scripts/run-integration.ts",
     "test:integration": "tsx scripts/run-integration.ts",
+    "test:unit": "vitest run tests/ultimate-remediation.unit.test.ts tests/f4.delivery.unit.test.ts --maxWorkers=1 --minWorkers=1",
     "test:integration:vitest": "vitest run tests --maxWorkers=1 --minWorkers=1"
   },
   "dependencies": {

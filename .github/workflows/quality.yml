@@ -1,0 +1,83 @@
+name: MealSync quality (F4)
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: TypeScript + build + unit + API/DB + Chromium E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      integration_db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mealsync
+          POSTGRES_PASSWORD: ci_only_not_a_production_secret
+          POSTGRES_DB: mealsync_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mealsync -d mealsync_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      e2e_db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mealsync
+          POSTGRES_PASSWORD: ci_only_not_a_production_secret
+          POSTGRES_DB: mealsync_e2e
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U mealsync -d mealsync_e2e"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      NODE_ENV: test
+      CRON_ENABLED: 'false'
+      PORT: '4000'
+      CLIENT_URL: http://127.0.0.1:5173
+      VITE_API_URL: http://127.0.0.1:4000
+      DATABASE_URL: postgresql://mealsync:ci_only_not_a_production_secret@127.0.0.1:5432/mealsync?schema=public
+      TEST_DATABASE_URL: postgresql://mealsync:ci_only_not_a_production_secret@127.0.0.1:5432/mealsync_test?schema=public
+      E2E_DATABASE_URL: postgresql://mealsync:ci_only_not_a_production_secret@127.0.0.1:5433/mealsync_e2e?schema=public
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Generate per-run test JWT key (never committed)
+        shell: bash
+        run: echo "JWT_SECRET=$(node -e 'console.log(require("node:crypto").randomBytes(48).toString("base64url"))')" >> "$GITHUB_ENV"
+      - name: CI dotenv placeholder (job env holds test-only variables)
+        run: touch .env
+      - name: Locked install
+        run: npm ci
+      - name: Prisma Client
+        run: npm run prisma:generate
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Frontend and backend builds
+        run: npm run build
+      - name: Pure unit tests
+        run: npm run test:unit
+      - name: Guarded integration tests (mealsync_test only)
+        run: npm test
+      - name: Chromium with required OS dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Real browser E2E (separate mealsync_e2e database)
+        run: npm run test:e2e
+      - name: Upload browser traces and HTML report (on failure too)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

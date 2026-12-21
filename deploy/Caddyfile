@@ -1,0 +1,17 @@
+{$MEALSYNC_DOMAIN} {
+  encode zstd gzip
+
+  @backend path /api /api/* /socket.io /socket.io/*
+  handle @backend {
+    reverse_proxy api:4000
+  }
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+  header {
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+}

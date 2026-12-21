@@ -1,5 +1,5 @@
 const configured = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
-export const API_URL = configured || "http://localhost:4000";
+export const API_URL = configured || (import.meta.env.PROD ? window.location.origin : "http://localhost:4000");
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public status: number) {

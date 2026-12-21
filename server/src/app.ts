@@ -18,6 +18,9 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 
 export function createApp() {
   const app = express();
+  // Only for the private Docker API directly behind the ONE trusted Caddy proxy.
+  // Never expose the API port publicly with TRUST_PROXY=true.
+  app.set("trust proxy", env.TRUST_PROXY ? 1 : false);
   app.use(helmet({ contentSecurityPolicy: env.NODE_ENV === "production" ? undefined : false }));
   app.use(cors({ origin: env.CLIENT_URL }));
   app.use(express.json({ limit: "100kb" }));

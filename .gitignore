@@ -9,3 +9,8 @@ coverage/
 .DS_Store
 *.log
 server/uploads/
+
+# Phase 4 browser fixtures/reports
+.e2e-fixture.json
+test-results/
+playwright-report/

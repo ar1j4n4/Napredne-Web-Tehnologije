@@ -7,6 +7,7 @@ import menuRoutes from "./routes/menu.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
 import managerMeals from "./routes/manager.meals.routes.js";
+import managerOrders from "./routes/manager.orders.routes.js";
 import managerRefs from "./routes/manager.refs.routes.js";
 import managerSlots from "./routes/manager.slots.routes.js";
 import orders from "./routes/orders.routes.js";
@@ -27,6 +28,7 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/profile", profileRoutes);
   app.use("/api/manager/meals", managerMeals);
+  app.use("/api/manager/orders", managerOrders);
   app.use("/api/manager", managerRefs);
   app.use("/api/manager/slots", managerSlots);
   app.use("/api/pickup-slots", pickup);

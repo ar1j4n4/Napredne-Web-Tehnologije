@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { clearAuthError, signIn } from "../features/auth/authSlice";
 import { ROLE_HOME_PATH } from "../features/auth/types";
+import PasswordInput from "../components/PasswordInput";
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
@@ -19,7 +20,7 @@ export default function LoginPage() {
         signIn({ email: email.trim(), password }),
       ).unwrap();
 
-      navigate(ROLE_HOME_PATH[result.user.role], {replace: true});
+      navigate(ROLE_HOME_PATH[result.user.role], { replace: true });
     } catch {
       // The rejected thunk stores an API message in Redux for the form to show.
     }
@@ -36,22 +37,18 @@ export default function LoginPage() {
             <input
               type="email"
               autoComplete="email"
+              maxLength={254}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
           </label>
-          <label className="field">
-            Lozinka
-            <input
-              type="password"
-              autoComplete="current-password"
-              minLength={8}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
+          <PasswordInput
+            label="Lozinka"
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+          />
           {error && (
             <p className="error" role="alert">
               {error}

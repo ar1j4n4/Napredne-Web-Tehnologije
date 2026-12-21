@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, ApiError } from "../app/api";
+import { api, API_URL, ApiError } from "../app/api";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { clear, remove, setQuantity } from "../features/cartSlice";
 import { cartDate, compatibleSlots } from "../lib/cart-rules";
@@ -123,7 +123,7 @@ export default function CartPage() {
       <section className="panel">
         <h1>Košarica</h1>
         {!items.length ? (
-          <p>
+          <p className="empty-state">
             Košarica je prazna. <Link to="/menu">Povratak na jelovnik</Link>
           </p>
         ) : (
@@ -132,44 +132,73 @@ export default function CartPage() {
               Datum narudžbe:{" "}
               <strong>{date ? formatDateHr(date) : "nepoznat"}</strong>
             </p>
-            {items.map((item) => (
-              <div className="toolbar" key={item.mealId}>
-                <strong>
-                  {item.name} ({formatDateHr(item.menuDate)})
-                </strong>
-                <label>
-                  Količina
-                  <input
-                    style={{ maxWidth: 100 }}
-                    type="number"
-                    min="1"
-                    max={Math.min(20, item.availablePortions)}
-                    value={item.quantity}
-                    onChange={(e) =>
-                      dispatch(
-                        setQuantity({
-                          mealId: item.mealId,
-                          quantity: Number(e.target.value),
-                        }),
-                      )
-                    }
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() => dispatch(remove(item.mealId))}
-                >
-                  Ukloni
-                </button>
-              </div>
-            ))}
-            <p>Ukupno porcija: {totalQuantity}</p>
+
+            <div className="cart-lines">
+              {items.map((item) => (
+                <div className="cart-line" key={item.mealId}>
+                  {item.imageUrl ? (
+                    <img
+                      className="cart-thumbnail"
+                      src={`${API_URL}${item.imageUrl}`}
+                      alt={`Slika obroka ${item.name}`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span
+                      className="cart-thumbnail cart-thumbnail--empty"
+                      aria-hidden="true"
+                    >
+                      🍽️
+                    </span>
+                  )}
+
+                  <strong className="cart-line-name">
+                    {item.name}
+                  </strong>
+
+                  <label className="cart-quantity">
+                    Količina
+                    <input
+                      className="quantity-input"
+                      type="number"
+                      min="1"
+                      max={Math.min(20, item.availablePortions)}
+                      value={item.quantity}
+                      onChange={(e) =>
+                        dispatch(
+                          setQuantity({
+                            mealId: item.mealId,
+                            quantity: Number(e.target.value),
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    className="danger cart-remove"
+                    onClick={() => dispatch(remove(item.mealId))}
+                  >
+                    Ukloni
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <p className="cart-total">
+              Ukupno porcija: <strong>{totalQuantity}</strong>
+            </p>
+
             {!date && (
               <p className="error" role="alert">
                 Košarica sadrži nespojive datume. Uklonite stavke i ponovno
                 odaberite obroke.
               </p>
             )}
+
+            <hr className="section-divider" />
+
             <label className="field">
               Termin preuzimanja
               <select
@@ -190,6 +219,7 @@ export default function CartPage() {
 
             <button
               type="button"
+              className="cart-refresh"
               disabled={loadingSlots}
               onClick={() => setRefreshSlots((n) => n + 1)}
             >
@@ -220,6 +250,7 @@ export default function CartPage() {
             )}
             <button
               type="button"
+              className="cart-confirm"
               disabled={
                 busy || loadingSlots || !date || !selectedSlot || tooLarge
               }

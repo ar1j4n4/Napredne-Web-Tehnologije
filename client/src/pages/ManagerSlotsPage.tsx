@@ -1,10 +1,13 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "../app/api";
 import { businessDate, nextBusinessDate, zagrebLocalInput, zagrebLocalToInstant } from "../lib/business-time";
 import type { PickupSlot } from "../types";
-import { formatLocalHr, parseLocalHr, formatDateTimeHr } from "../lib/date-format";
+import { formatLocalHr, parseLocalHr, formatSlotRangeHr } from "../lib/date-format";
 import { showToast } from "../lib/toast";
 import CalendarPicker from "../components/CalendarPicker";
+import { useAppSelector } from "../app/hooks";
+import { usePagedList } from "../lib/use-paged-list";
+import PageControls from "../components/PageControls";
 
 type SlotForm = {
   startAt: string;
@@ -46,27 +49,62 @@ function fromSlot(slot: PickupSlot): SlotForm {
 }
 
 export default function ManagerSlotsPage() {
-  const [items, setItems] = useState<PickupSlot[]>([]);
+  const revision = useAppSelector((state) => state.realtime.orderRevision);
+
+  const {
+    items,
+    meta,
+    params,
+    loading: listLoading,
+    error: listError,
+    reload,
+    setField,
+  } = usePagedList<PickupSlot>("/manager/slots", {
+    revision,
+  });
+
   const [form, setForm] = useState<SlotForm>(initial);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [clock, setClock] = useState(Date.now());
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const slotsListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 30000);
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    function handleOutsideClick(event: PointerEvent) {
+      if (
+        slotsListRef.current &&
+        !slotsListRef.current.contains(event.target as Node)
+      ) {
+        setSelectedSlotId(null);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+    };
+  }, []);
+
   const editing = items.find((item) => item.id === editingId);
   const hasOrders = !!editing && editing.reservedOrders > 0;
+
   function change<K extends keyof SlotForm>(key: K, value: SlotForm[K]) {
     setForm((f) => ({ ...f, [key]: value }));
   }
+
   async function load() {
-    setItems(await api<PickupSlot[]>("/manager/slots"));
+    reload();
   }
+
   useEffect(() => {
     void load().catch((e) => setError(explain(e)));
   }, []);
@@ -79,6 +117,8 @@ export default function ManagerSlotsPage() {
     try {
       await operation();
       await load();
+
+      setSelectedSlotId(null);
 
       setStatus("Promjena termina je spremljena.");
       showToast("Promjena termina je spremljena.");
@@ -229,6 +269,7 @@ export default function ManagerSlotsPage() {
               type="number"
               min="1"
               max="500"
+              step="1"
               required
               value={form.capacity}
               disabled={busy}
@@ -241,6 +282,7 @@ export default function ManagerSlotsPage() {
               type="number"
               min="1"
               max="50"
+              step="1"
               required
               value={form.maxOrderSize}
               disabled={busy || hasOrders}
@@ -248,16 +290,17 @@ export default function ManagerSlotsPage() {
             />
           </label>
         </div>
-        <label>
-          Otvoren{" "}
-          <input
-            type="checkbox"
-            checked={form.open}
-            disabled={busy}
-            onChange={(e) => change("open", e.target.checked)}
-          />
-        </label>
-        <div className="toolbar">
+        <div className="actions slot-form-actions">
+          <label className="check-field">
+            Otvoren{" "}
+            <input
+              type="checkbox"
+              checked={form.open}
+              disabled={busy}
+              onChange={(e) => change("open", e.target.checked)}
+            />
+          </label>
+
           <button type="submit" disabled={busy}>
             {editingId ? "Spremi termin" : "Dodaj termin"}
           </button>
@@ -276,7 +319,63 @@ export default function ManagerSlotsPage() {
           )}
         </div>
       </form>
-      <div className="table-wrap">
+
+      <hr className="section-divider" />
+
+      <div className="toolbar list-filters">
+        <label>
+          Pretraži datum (YYYY-MM-DD)
+          <input
+            type="search"
+            placeholder="YYYY-MM-DD"
+            value={params.get("search") ?? ""}
+            onChange={(event) => setField("search", event.target.value)}
+          />
+        </label>
+
+        <label>
+          Status termina
+          <select
+            value={params.get("open") ?? ""}
+            onChange={(event) => setField("open", event.target.value)}
+          >
+            <option value="">Svi</option>
+            <option value="true">Otvoreni</option>
+            <option value="false">Zatvoreni</option>
+          </select>
+        </label>
+
+        <label>
+          Sortiranje
+          <select
+            value={params.get("sort") ?? "newest"}
+            onChange={(event) => setField("sort", event.target.value)}
+          >
+            <option value="newest">Najnoviji prvo</option>
+            <option value="oldest">Najstariji prvo</option>
+          </select>
+        </label>
+      </div>
+
+      {listLoading && <p>Učitavanje termina…</p>}
+
+      {listError && (
+        <p className="error" role="alert">
+          {listError}
+        </p>
+      )}
+
+      {!listLoading && !listError && items.length === 0 && (
+        <p className="empty-state">Nema termina za odabrane filtre.</p>
+      )}
+
+      <div
+        ref={slotsListRef}
+        className="table-wrap"
+        role="region"
+        tabIndex={0}
+        aria-label="Popis termina"
+      >
         <table>
           <thead>
             <tr>
@@ -293,9 +392,34 @@ export default function ManagerSlotsPage() {
                   60_000 <=
                 clock;
 
+              const selected = selectedSlotId === slot.id;
+
+              function selectSlot() {
+                setSelectedSlotId(selected ? null : slot.id);
+              }
+
               return (
-                <tr key={slot.id}>
-                  <td>{formatDateTimeHr(slot.startAt)}</td>
+                <tr
+                  key={slot.id}
+                  className={
+                    "slot-select-row" +
+                    (selected ? " slot-select-row--selected" : "")
+                  }
+                  onClick={selectSlot}
+                >
+                  <td>
+                    <button
+                      type="button"
+                      className="catalog-name slot-name"
+                      aria-pressed={selected}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        selectSlot();
+                      }}
+                    >
+                      {formatSlotRangeHr(slot.startAt, slot.endAt)}
+                    </button>
+                  </td>
 
                   <td>
                     {slot.reservedOrders}/{slot.capacity}
@@ -304,35 +428,48 @@ export default function ManagerSlotsPage() {
                   <td>{slot.open ? "otvoren" : "zatvoren"}</td>
 
                   <td>
-                    <div className="toolbar">
-                      <button
-                        type="button"
-                        disabled={busy || finished}
-                        onClick={() => {
-                          setEditingId(slot.id);
-                          setForm(fromSlot(slot));
-                        }}
-                      >
-                        Uredi
-                      </button>
+                    {selected && (
+                      <div className="toolbar slot-actions">
+                        <button
+                          type="button"
+                          disabled={busy || finished}
+                          onClick={(event) => {
+                            event.stopPropagation();
 
-                      <button
-                        type="button"
-                        disabled={busy || finished}
-                        onClick={() => toggle(slot)}
-                      >
-                        {slot.open ? "Zatvori" : "Otvori"}
-                      </button>
+                            setEditingId(slot.id);
+                            setForm(fromSlot(slot));
+                          }}
+                        >
+                          Uredi
+                        </button>
 
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={busy || slot.hasActiveOrders === true}
-                        onClick={() => remove(slot)}
-                      >
-                        Obriši
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          className={
+                            slot.open ? "slot-action-close" : "slot-action-open"
+                          }
+                          disabled={busy || finished}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggle(slot);
+                          }}
+                        >
+                          {slot.open ? "Zatvori" : "Otvori"}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="danger"
+                          disabled={busy || slot.hasActiveOrders === true}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            remove(slot);
+                          }}
+                        >
+                          Obriši
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               );
@@ -340,6 +477,10 @@ export default function ManagerSlotsPage() {
           </tbody>
         </table>
       </div>
+      <PageControls
+        meta={meta}
+        onPageChange={(page) => setField("page", String(page))}
+      />
     </section>
   );
 }

@@ -3,7 +3,10 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { businessDate } from "../lib/business-time.js";
 import { AppError } from "../lib/errors.js";
-import { mealImageUrl } from "../lib/meal-images.js";
+import { mealImageUrl, storedMealImagePath } from "../lib/meal-images.js";
+import { Prisma } from "@prisma/client";
+import { paginationSchema, paginated } from "../lib/list-query.js";
+import { readFile } from "node:fs/promises";
 
 const router = Router();
 
@@ -14,11 +17,24 @@ function real(v: string) {
 
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
+
 const q = z.object({
+  ...paginationSchema,
+
   date: z
     .string()
     .refine(real, "Datum mora biti stvarni datum u formatu YYYY-MM-DD.")
     .optional(),
+
+  search: z.string().trim().max(120).default(""),
+
+  availableOnly: z.enum(["true", "false"]).default("false"),
+
+  sort: z.enum([
+    "name",
+    "name_desc",
+    "portions",
+  ]).default("name"),
 });
 
 router.get("/", async (req, res) => {
@@ -28,41 +44,91 @@ router.get("/", async (req, res) => {
 
   const menuDate = new Date(`${date}T00:00:00.000Z`);
 
-  const items = await prisma.meal.findMany({
-    where: {
-      menuDate,
-      active: true,
-      archivedAt: null,
-    },
+  const where: Prisma.MealWhereInput = {
+    menuDate,
+    active: true,
+    archivedAt: null,
 
-    omit: {
-      imageData: true,
-    },
+    ...(x.availableOnly === "true"
+      ? {
+          availablePortions: {
+            gt: 0,
+          },
+        }
+      : {}),
 
-    include: {
-      ingredients: {
-        include: { ingredient: true },
+    ...(x.search
+      ? {
+          OR: [
+            {
+              name: {
+                contains: x.search,
+                mode: Prisma.QueryMode.insensitive,
+              },
+            },
+
+            {
+              description: {
+                contains: x.search,
+                mode: Prisma.QueryMode.insensitive,
+              },
+            },
+          ],
+        }
+      : {}),
+  };
+
+  const orderBy: Prisma.MealOrderByWithRelationInput[] =
+    x.sort === "name_desc"
+      ? [{ name: "desc" }, { id: "asc" }]
+      : x.sort === "portions"
+        ? [{ availablePortions: "desc" }, { id: "asc" }]
+        : [{ name: "asc" }, { id: "asc" }];
+
+  const [total, meals] = await Promise.all([
+    prisma.meal.count({ where }),
+
+    prisma.meal.findMany({
+      where,
+
+      include: {
+        ingredients: {
+          include: {
+            ingredient: true,
+          },
+        },
+
+        allergens: {
+          include: {
+            allergen: true,
+          },
+        },
       },
-      allergens: {
-        include: { allergen: true },
-      },
-    },
 
-    orderBy: { name: "asc" },
-  });
+      orderBy,
+
+      skip: (x.page - 1) * x.limit,
+      take: x.limit,
+    }),
+  ]);
+
+  const items = meals.map((meal) => ({
+    ...meal,
+
+    imageUrl: mealImageUrl(meal),
+
+    ingredients: meal.ingredients.map(
+      (item) => item.ingredient
+    ),
+
+    allergens: meal.allergens.map(
+      (item) => item.allergen
+    ),
+  }));
 
   res.json({
     date,
-
-    items: items.map((meal) => ({
-      ...meal,
-
-      imageUrl: mealImageUrl(meal),
-
-      ingredients: meal.ingredients.map((x) => x.ingredient),
-
-      allergens: meal.allergens.map((x) => x.allergen),
-    })),
+    ...paginated(items, total, x.page, x.limit),
   });
 });
 
@@ -74,16 +140,39 @@ router.get("/:id/image", async (req, res) => {
     },
 
     select: {
-      imageData: true,
+      imageFileName: true,
     },
   });
 
-  if (!meal?.imageData) {
+  if (!meal?.imageFileName) {
     throw new AppError(
       404,
       "IMAGE_NOT_FOUND",
       "Slika obroka ne postoji."
     );
+  }
+
+  let bytes: Buffer;
+
+  try {
+    bytes = await readFile(
+      storedMealImagePath(meal.imageFileName)
+    );
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "ENOENT"
+    ) {
+      throw new AppError(
+        404,
+        "IMAGE_NOT_FOUND",
+        "Datoteka slike nije pronađena."
+      );
+    }
+
+    throw error;
   }
 
   res.type("jpeg");
@@ -98,7 +187,7 @@ router.get("/:id/image", async (req, res) => {
     "public, max-age=3600"
   );
 
-  res.send(Buffer.from(meal.imageData));
+  res.send(bytes);
 });
 
 export default router;

@@ -9,6 +9,7 @@ export type CartLine = {
   menuDate: string;
   quantity: number;
   availablePortions: number;
+  imageUrl?: string | null;
 };
 
 const STORAGE_KEY = "mealsync_cart";
@@ -46,6 +47,7 @@ const cartSlice = createSlice({
       if (item) {
         item.availablePortions = meal.availablePortions;
         item.menuDate = menuDate;
+        item.imageUrl = meal.imageUrl;
         item.quantity = Math.min(item.quantity + 1, limit);
       } else {
         state.items.push({
@@ -54,6 +56,7 @@ const cartSlice = createSlice({
           menuDate,
           quantity: 1,
           availablePortions: meal.availablePortions,
+          imageUrl: meal.imageUrl
         });
       }
       saveCart(state.items);

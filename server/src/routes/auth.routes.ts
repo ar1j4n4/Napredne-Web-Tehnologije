@@ -51,6 +51,7 @@ export function createAuthLimiter(
     next();
   };
 }
+
 const credentials = z.object({
   email: z
     .string()
@@ -65,7 +66,7 @@ const credentials = z.object({
       (s) => Buffer.byteLength(s, "utf8") <= 72,
       "Lozinka smije imati najviše 72 UTF-8 bajta.",
     ),
-});
+}).strict();
 
 router.use(createAuthLimiter());
 

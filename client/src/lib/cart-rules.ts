@@ -34,6 +34,7 @@ export type StoredCartLine = DatedCartItem & {
   name: string;
   quantity: number;
   availablePortions: number;
+  imageUrl?: string | null;
 };
 
 export function canAddMeal(

@@ -25,6 +25,14 @@ export function statusBadgeClass(status: OrderStatus): string {
   return "order-status";
 }
 
+export function notificationBadgeClass(type: string): string {
+  const status = type.replace(/^ORDER_/, "");
+
+  return status in ORDER_STATUS_LABELS
+    ? statusBadgeClass(status as OrderStatus)
+    : "order-status";
+}
+
 export function localizeStatusText(text: string): string {
   return text.replace(
     /\b(CONFIRMED|PREPARING|READY|PICKED_UP|CANCELLED|NO_SHOW)\b/g,

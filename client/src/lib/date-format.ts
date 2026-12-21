@@ -61,3 +61,16 @@ export function parseLocalHr(value: string): string | null {
 
   return `${date}T${match[2]}:${match[3]}`;
 }
+
+export function formatSlotRangeHr(
+  startAt: string,
+  endAt: string,
+): string {
+  const [date, startTime] = formatDateTimeHr(startAt).split(" ");
+
+  const [endDate, endTime] = formatDateTimeHr(endAt).split(" ");
+
+  return date === endDate
+    ? `${date} ${startTime} – ${endTime}`
+    : `${date} ${startTime} – ${endDate} ${endTime}`;
+}

@@ -14,18 +14,23 @@ function explain(error: unknown) {
 export default function ManagerCatalogPage() {
   const [ingredients, setIngredients] = useState<RefItem[]>([]);
   const [allergens, setAllergens] = useState<RefItem[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [name, setName] = useState("");
+
   const [editing, setEditing] = useState<{
     kind: Kind;
     id: string;
     name: string;
   } | null>(null);
+
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+
   const [selected, setSelected] = useState<{ kind: Kind; id: string } | null>(
     null,
   );
+
   const catalogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,6 +58,7 @@ export default function ManagerCatalogPage() {
     ]);
     setIngredients(i);
     setAllergens(a);
+    setCatalogLoaded(true);
   }
   useEffect(() => {
     void load().catch((e) => setError(explain(e)));
@@ -125,6 +131,12 @@ export default function ManagerCatalogPage() {
       <div>
         <h2>{title}</h2>
 
+        {catalogLoaded && records.length === 0 && (
+          <p className="empty-state">
+            Nema unesenih stavki.
+          </p>
+        )}
+
         {records.map((item) => {
           const chosen = selected?.kind === kind && selected.id === item.id;
 
@@ -137,6 +149,7 @@ export default function ManagerCatalogPage() {
                   <input
                     aria-label={`Uredi ${item.name}`}
                     value={editing.name}
+                    maxLength={80}
                     onChange={(event) =>
                       setEditing({
                         ...editing,
@@ -222,10 +235,10 @@ export default function ManagerCatalogPage() {
         </p>
       )}
       {status && <p role="status">{status}</p>}
-      <div className="toolbar">
+      <div className="toolbar catalog-add-row">
         <label className="field">
           Novi naziv
-          <input value={name} onChange={(e) => setName(e.target.value)} />
+          <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         </label>
         <button disabled={busy} onClick={() => add("ingredients")}>
           Dodaj sastojak
@@ -234,6 +247,9 @@ export default function ManagerCatalogPage() {
           Dodaj alergen
         </button>
       </div>
+
+      <hr className="section-divider" />
+
       <div ref={catalogRef} className="split">
         {column("ingredients", ingredients, "Sastojci")}
         {column("allergens", allergens, "Alergeni")}

@@ -123,7 +123,6 @@ export async function createBasicOrder(
           for (const i of items) {
             const meal = await tx.meal.findUnique({
               where: { id: i.mealId },
-              omit: { imageData: true },
             });
             if (!meal)
               throw new AppError(

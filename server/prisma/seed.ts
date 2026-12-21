@@ -43,7 +43,7 @@ export async function seedDemoData(prisma: DB, now = new Date()) {
         // NEVER reset a password, role or profile in an existing account.
       }
       const refs = new Map<string, string>();
-      for (const name of ["Riža", "Piletina", "Tjestenina", "Rajčica"]) {
+      for (const name of ["Riža", "Piletina", "Tjestenina", "Rajčica", "Grah"]) {
         const ingredient = await tx.ingredient.upsert({
           where: { name },
           create: { name },
@@ -75,7 +75,7 @@ export async function seedDemoData(prisma: DB, now = new Date()) {
           name: "Varivo od graha",
           description: "Grah s povrćem",
           portions: 12,
-          ingredientNames: [],
+          ingredientNames: ["Grah"],
           allergens: [] as string[],
         },
       ];

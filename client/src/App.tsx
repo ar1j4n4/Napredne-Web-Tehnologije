@@ -14,6 +14,7 @@ import LoginPage from "./pages/LoginPage";
 import ManagerCatalogPage from "./pages/ManagerCatalogPage";
 import ManagerMealsPage from "./pages/ManagerMealsPage";
 import ManagerSlotsPage from "./pages/ManagerSlotsPage";
+import ManagerOrdersPage from "./pages/ManagerOrdersPage";
 import MenuPage from "./pages/MenuPage";
 import OrdersPage from "./pages/OrdersPage";
 import NotificationsPage from "./pages/NotificationsPage";
@@ -44,15 +45,13 @@ export default function App() {
       <AppNavigation />
       <ToastHost />
       {status === "authenticated" && user?.role === "CUSTOMER" && (
-        <nav
-          className="toolbar panel page-shell"
-          aria-label="Customer navigacija"
-        >
-          <NavLink to="/menu">Jelovnik</NavLink>
-          <NavLink to="/cart">Košarica</NavLink>
-          <NavLink to="/orders">Moje narudžbe</NavLink>
-          <NavLink to="/notifications">Obavijesti</NavLink>
-        </nav>
+        <div className="customer-subnav-shell">
+          <nav className="panel section-nav" aria-label="Customer navigacija">
+            <NavLink to="/cart">Košarica</NavLink>
+            <NavLink to="/orders">Moje narudžbe</NavLink>
+            <NavLink to="/notifications">Obavijesti</NavLink>
+          </nav>
+        </div>
       )}
       <Routes>
         <Route path="/" element={<RoleRedirect />} />
@@ -125,6 +124,7 @@ export default function App() {
           <Route path="meals" element={<ManagerMealsPage />} />
           <Route path="catalog" element={<ManagerCatalogPage />} />
           <Route path="slots" element={<ManagerSlotsPage />} />
+          <Route path="orders" element={<ManagerOrdersPage />} />
         </Route>
         <Route
           path="/kitchen"

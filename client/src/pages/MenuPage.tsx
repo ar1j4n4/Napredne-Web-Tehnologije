@@ -1,24 +1,32 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { API_URL, apiGet, ApiError } from "../app/api";
+import { API_URL } from "../app/api";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { addMeal } from "../features/cartSlice";
-import type { MenuResponse } from "../types";
+import type { Meal } from "../types";
 import { businessDate } from "../lib/business-time";
 import { cartDate } from "../lib/cart-rules";
 import { formatDateHr, parseDateHr } from "../lib/date-format";
 import { showToast } from "../lib/toast";
 import CalendarPicker from "../components/CalendarPicker";
+import { usePagedList } from "../lib/use-paged-list";
+import PageControls from "../components/PageControls";
 
 function today() {
   return businessDate(new Date());
 }
 
 export default function MenuPage() {
-  const [date, setDate] = useState(today());
-  const [menu, setMenu] = useState<MenuResponse | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const revision = useAppSelector((state) => state.realtime.orderRevision);
+
+  const { items, data, meta, params, loading, error, reload, setField } =
+    usePagedList<Meal>("/menu", {
+      public: true,
+      revision,
+    });
+
+  const [date, setDate] = useState(params.get("date") ?? today());
+
   const dispatch = useAppDispatch();
   const authStatus = useAppSelector((state) => state.auth.status);
   const userRole = useAppSelector((state) => state.auth.user?.role);
@@ -26,29 +34,22 @@ export default function MenuPage() {
   const basketDate = useAppSelector((state) => cartDate(state.cart.items));
   const [dateText, setDateText] = useState(formatDateHr(today()));
 
-  async function loadMenu(selectedDate: string) {
-    setLoading(true);
-    setError("");
-    try {
-      const result = await apiGet<MenuResponse>(
-        `/api/menu?date=${encodeURIComponent(selectedDate)}`,
-      );
-      setMenu(result);
-    } catch (caught) {
-      setMenu(null);
-      setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Jelovnik nije moguće učitati.",
-      );
-    } finally {
-      setLoading(false);
+  function loadMenu(selectedDate: string) {
+    if (!selectedDate) return;
+
+    if (params.get("date") === selectedDate) {
+      reload();
+    } else {
+      setField("date", selectedDate);
     }
   }
 
   useEffect(() => {
-    void loadMenu(date);
-  }, []);
+    const selected = params.get("date") ?? today();
+
+    setDate(selected);
+    setDateText(formatDateHr(selected));
+  }, [params]);
 
   return (
     <main className="page-shell">
@@ -65,7 +66,7 @@ export default function MenuPage() {
           </p>
         )}
       </header>
-      <section className="panel" aria-busy={loading}>
+        <section className="panel menu-panel" aria-busy={loading}>
         <div className="toolbar">
           <label className="field">
             Datum jelovnika
@@ -99,21 +100,55 @@ export default function MenuPage() {
             {loading ? "Učitavanje…" : "Učitaj jelovnik"}
           </button>
         </div>
+        <label>
+          Pretraži obroke
+          <input
+            type="search"
+            value={params.get("search") ?? ""}
+            onChange={(event) => setField("search", event.target.value)}
+          />
+        </label>
+
+        <label>
+          Sortiranje
+          <select
+            value={params.get("sort") ?? "name"}
+            onChange={(event) => setField("sort", event.target.value)}
+          >
+            <option value="name">Naziv A–Ž</option>
+            <option value="name_desc">Naziv Ž–A</option>
+            <option value="portions">Najviše porcija</option>
+          </select>
+        </label>
+
+        <label className="check-field">
+          <input
+            type="checkbox"
+            checked={params.get("availableOnly") === "true"}
+            onChange={(event) =>
+              setField("availableOnly", event.target.checked ? "true" : "")
+            }
+          />
+          Samo dostupni obroci
+        </label>
+
+        <hr className="section-divider" />
+
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        {!error && menu && (
+        {!error && data && (
           <p className="status">
-            Jelovnik za {formatDateHr(menu.date)}: {menu.items.length} obroka.
+            Jelovnik za {formatDateHr(data?.date ?? date)}: {meta.total} obroka.
           </p>
         )}
-        {!loading && !error && menu?.items.length === 0 && (
-          <p>Nema aktivnih obroka za odabrani datum.</p>
+        {!loading && !error && data && items.length === 0 && (
+          <p className="empty-state">Nema aktivnih obroka za odabrani datum.</p>
         )}
         <div className="card-grid">
-          {menu?.items.map((meal) => (
+          {items.map((meal) => (
             <article className="meal-card" key={meal.id}>
               <h2>{meal.name}</h2>
               <p>{meal.description}</p>
@@ -129,20 +164,21 @@ export default function MenuPage() {
                 />
               )}
               {!!meal.ingredients?.length && (
-                <p>
-                  Sastojci:{" "}
+                <p className="meal-meta">
+                  <strong>Sastojci:</strong>{" "}
                   {meal.ingredients.map((item) => item.name).join(", ")}
                 </p>
               )}
               {!!meal.allergens?.length && (
-                <p>
-                  Alergeni: {meal.allergens.map((item) => item.name).join(", ")}
+                <p className="meal-meta">
+                  <strong>Alergeni:</strong> {meal.allergens.map((item) => item.name).join(", ")}
                 </p>
               )}
               {canOrder && (
                 <button
                   type="button"
                   disabled={
+                    loading ||
                     meal.availablePortions < 1 ||
                     (!!basketDate &&
                       basketDate !== String(meal.menuDate).slice(0, 10))
@@ -161,6 +197,10 @@ export default function MenuPage() {
             </article>
           ))}
         </div>
+        <PageControls
+          meta={meta}
+          onPageChange={(page) => setField("page", String(page))}
+        />
       </section>
     </main>
   );

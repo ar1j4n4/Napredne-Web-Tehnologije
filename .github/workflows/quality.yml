@@ -71,6 +71,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Real browser E2E (separate mealsync_e2e database)
         run: npm run test:e2e
+      - name: Read-only release smoke contract unit test
+        run: node --test scripts/release-smoke.test.mjs
       - name: Upload browser traces and HTML report (on failure too)
         if: always()
         uses: actions/upload-artifact@v4

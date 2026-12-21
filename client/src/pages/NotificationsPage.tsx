@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../app/api";
 import { useAppSelector } from "../app/hooks";
 import { LatestRequest } from "../lib/latest-request";
-import { notificationLabel, localizeStatusText } from "../lib/order-status";
+import { notificationLabel, localizeStatusText, notificationBadgeClass } from "../lib/order-status";
 import { formatDateTimeHr } from "../lib/date-format";
+import PageControls from "../components/PageControls";
 import type { Notification } from "../types";
 
 type Response = {
@@ -23,15 +24,24 @@ export default function NotificationsPage() {
   const controller = useRef<AbortController | null>(null);
   const currentUser = useRef(userId);
   currentUser.current = userId;
-  const [data, setData] = useState<Response | null>(null);
+
+  const [response, setResponse] = useState<{
+    userId?: string;
+    value: Response;
+  } | null>(null);
+
+  const data = response && response.userId === userId ? response.value : null;
+
   const [page, setPage] = useState(1);
   const pageRef = useRef(page);
   pageRef.current = page;
   const [error, setError] = useState("");
+
   const invalidate = useCallback(() => {
     guard.current.invalidate();
     controller.current?.abort();
   }, []);
+
   const load = useCallback(async () => {
     controller.current?.abort();
     const abort = new AbortController();
@@ -48,7 +58,10 @@ export default function NotificationsPage() {
         currentUser.current === requestUser &&
         !abort.signal.aborted
       ) {
-        setData(result);
+        setResponse({
+          userId: requestUser,
+          value: result,
+        });
         setError("");
       }
     } catch (e) {
@@ -61,7 +74,6 @@ export default function NotificationsPage() {
     }
   }, [page, userId]);
   useEffect(() => {
-    setData(null);
     void load();
     return () => invalidate();
   }, [load, revision, userId, invalidate]);
@@ -77,53 +89,64 @@ export default function NotificationsPage() {
     }
   }
   return (
-    <section className="panel">
-      <h1>Obavijesti</h1>
-      <p>Nepročitano: {data?.unread ?? "…"}</p>
-      <button
-        onClick={() => void mark("/notifications/read-all", "POST")}
-        disabled={!data?.unread}
-      >
-        Označi sve pročitanima
-      </button>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {data?.items.map((n) => (
-        <article className="meal-card" key={n.id}>
-          <strong>
-            {notificationLabel(n.type)}
-            {!n.readAt ? " • Novo" : ""}
-          </strong>
-
-          <p>{localizeStatusText(n.message)}</p>
-          <small>{formatDateTimeHr(n.createdAt)}</small>
-          {!n.readAt && (
-            <button
-              onClick={() => void mark(`/notifications/${n.id}/read`, "PATCH")}
-            >
-              Pročitano
-            </button>
-          )}
-        </article>
-      ))}
-      {data?.items.length === 0 && <p>Nema obavijesti.</p>}
-      <div className="toolbar">
-        <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-          Prethodna
-        </button>
-        <span>
-          {page} / {Math.max(1, data?.meta.pages ?? 1)}
-        </span>
+    <main className="page-shell">
+      <section className="panel notifications-panel">
+        <h1>Obavijesti</h1>
+        <p>Nepročitano: {data?.unread ?? "…"}</p>
         <button
-          disabled={page >= (data?.meta.pages ?? 1)}
-          onClick={() => setPage((p) => p + 1)}
+          onClick={() => void mark("/notifications/read-all", "POST")}
+          disabled={!data?.unread}
         >
-          Sljedeća
+          Označi sve pročitanima
         </button>
-      </div>
-    </section>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <hr className="section-divider" />
+
+        {data?.items.map((n) => (
+          <article className="meal-card" key={n.id}>
+            <div className="notification-heading">
+              <span className={notificationBadgeClass(n.type)}>
+                {notificationLabel(n.type)}
+              </span>
+
+              {!n.readAt && <span className="notification-new">Novo</span>}
+            </div>
+
+            <p>{localizeStatusText(n.message)}</p>
+
+            <div className="notification-meta">
+              <time dateTime={n.createdAt}>
+                {formatDateTimeHr(n.createdAt)}
+              </time>
+
+              {!n.readAt && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void mark(`/notifications/${n.id}/read`, "PATCH")
+                  }
+                >
+                  Pročitano
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+        {data?.items.length === 0 && (
+          <p className="empty-state">Nema obavijesti.</p>
+        )}
+        {data && (
+          <PageControls
+            meta={{ ...data.meta, page }}
+            onPageChange={setPage}
+          />
+        )}
+      </section>
+    </main>
   );
 }

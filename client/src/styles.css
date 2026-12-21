@@ -21,7 +21,7 @@ body {
   min-width: 320px;
 }
 
-button, input {
+button, input, select {
   font: inherit;
 }
 
@@ -417,4 +417,2196 @@ button.danger:hover:not(:disabled) {
 .meal-photo--manager {
   max-width: 360px;
   height: 220px;
+}
+
+.list-filters {
+  margin: 1.25rem 0;
+  align-items: end;
+}
+
+.list-filters > label {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 180px;
+  min-width: 0;
+  font-weight: 650;
+}
+
+select {
+  width: 100%;
+  border: 1px solid #b8c5d2;
+  border-radius: 0.65rem;
+  padding: 0.7rem 0.8rem;
+  background: white;
+  color: #172033;
+}
+
+.list-filters input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.pagination span {
+  color: #516275;
+  font-weight: 650;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .list-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-filters > label {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .pagination {
+    gap: 0.6rem;
+  }
+}
+
+/* Manager — odabir termina */
+
+.slot-select-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.slot-select-row:hover {
+  background: #f0f5fa;
+}
+
+.slot-select-row--selected {
+  background: #e8f0f8;
+}
+
+.slot-name {
+  width: auto;
+  text-align: left;
+}
+
+.slot-actions {
+  align-items: center;
+}
+
+/* Otvori — zeleni okvir, bijela pozadina */
+
+button.slot-action-open {
+  background: #ffffff;
+  color: #167347;
+  border: 1px solid #167347;
+}
+
+button.slot-action-open:hover:not(:disabled) {
+  background: #effbf3;
+}
+
+/* Zatvori — crveni okvir, bijela pozadina */
+
+button.slot-action-close {
+  background: #ffffff;
+  color: #a32121;
+  border: 1px solid #a32121;
+}
+
+button.slot-action-close:hover:not(:disabled) {
+  background: #fff0f1;
+}
+
+/* Password visibility */
+
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap input {
+  padding-right: 3.2rem;
+}
+
+button.password-toggle {
+  position: absolute;
+
+  right: 0.45rem;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 2.2rem;
+  height: 2.2rem;
+
+  padding: 0;
+
+  display: grid;
+  place-items: center;
+
+  background: transparent;
+  color: #516275;
+
+  border: none;
+  border-radius: 0.5rem;
+}
+
+button.password-toggle:hover {
+  background: #e8f0f8;
+  color: #17324d;
+}
+
+button.password-toggle:focus-visible {
+  outline: 2px solid #17324d;
+  outline-offset: 2px;
+}
+
+.password-toggle svg {
+  pointer-events: none;
+}
+
+/* ===== Zajednicki UI, responzivnost i dvije teme ===== */
+
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  --page-bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-alt: #f0f5fa;
+
+  --text: #172033;
+  --muted: #516275;
+
+  --border: #dce4ed;
+  --field-border: #b8c5d2;
+
+  --accent: #155d8c;
+  --accent-soft: #e8f0f8;
+  --selected-text: #ffffff;
+
+  --primary: #17324d;
+  --primary-hover: #254966;
+  --primary-text: #ffffff;
+
+  --nav-bg: #17324d;
+  --nav-text: #edf5fc;
+  --nav-active: #a8d8ff;
+
+  --success-text: #146c35;
+  --success-bg: #e5f6ea;
+  --success-border: #9bd6ad;
+
+  --danger-text: #a32121;
+  --danger-bg: #fce8e8;
+  --danger-border: #e8a5a5;
+
+  --error-text: #8b1f2d;
+  --error-bg: #fff0f1;
+  --error-border: #f1c4ca;
+
+  --shadow: 0 6px 20px rgb(30 48 74 / 6%);
+
+  --focus: #338bd0;
+
+  color-scheme: light;
+
+  color: var(--text);
+  background: var(--page-bg);
+}
+
+/* ===== TAMNA TEMA ===== */
+
+:root[data-theme="dark"] {
+  --page-bg: #0e1725;
+  --surface: #182638;
+  --surface-alt: #22354b;
+
+  --text: #edf4fc;
+  --muted: #c1d0df;
+
+  --border: #344b63;
+  --field-border: #657f98;
+
+  --accent: #9ad5ff;
+  --accent-soft: #294560;
+  --selected-text: #ffffff;
+
+  --primary: #335f89;
+  --primary-hover: #4979a4;
+  --primary-text: #ffffff;
+
+  --nav-bg: #12263d;
+  --nav-text: #edf5fc;
+  --nav-active: #8cceff;
+
+  --success-text: #a3edbd;
+  --success-bg: #183f31;
+  --success-border: #39775b;
+
+  --danger-text: #ffb3b3;
+  --danger-bg: #49252d;
+  --danger-border: #a75a64;
+
+  --error-text: #ffd1d5;
+  --error-bg: #482a33;
+  --error-border: #ad6976;
+
+  --shadow: 0 8px 26px rgb(0 0 0 / 22%);
+
+  --focus: #8cceff;
+
+  color-scheme: dark;
+}
+
+/* ===== GLOBALNO ===== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--accent);
+}
+
+:where(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [tabindex]
+):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ===== GLAVNI HEADER ===== */
+
+.site-nav {
+  background: var(--nav-bg);
+  color: var(--nav-text);
+
+  gap: 1.2rem;
+}
+
+.nav-brand-group {
+  display: flex;
+  align-items: center;
+
+  gap: 0.75rem;
+
+  flex: 0 0 auto;
+}
+
+.brand {
+  color: var(--nav-text);
+  white-space: nowrap;
+}
+
+.nav-links {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: 0.3rem;
+
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.nav-links a,
+.nav-links .nav-button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 2.65rem;
+
+  padding: 0.55rem 0.8rem;
+
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+
+  font-size: 0.95rem;
+  font-weight: 700;
+
+  color: var(--nav-text);
+  background: transparent;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible,
+.nav-links .nav-button:hover,
+.nav-links .nav-button:focus-visible {
+  background: rgb(255 255 255 / 11%);
+}
+
+.nav-links a.active {
+  color: var(--nav-active);
+  text-decoration: none;
+}
+
+/* Jedna stvarna pomicna trakica. */
+
+.nav-indicator {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  height: 3px;
+
+  background: var(--nav-active);
+  border-radius: 99px;
+
+  pointer-events: none;
+
+  transition:
+    transform 230ms ease,
+    width 230ms ease,
+    opacity 140ms ease;
+}
+
+/* ===== TOGGLE TEME ===== */
+
+button.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+
+  flex: 0 0 2.5rem;
+
+  width: 2.5rem;
+  height: 2.5rem;
+
+  padding: 0;
+
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 0.7rem;
+
+  color: var(--nav-text);
+  background: rgb(255 255 255 / 10%);
+}
+
+button.theme-toggle:hover {
+  background: rgb(255 255 255 / 22%);
+}
+
+.theme-toggle svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* ===== SEKUNDARNA NAVIGACIJA ===== */
+
+.section-nav {
+  display: flex;
+
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 0.55rem;
+
+  padding: 0.7rem;
+}
+
+.section-nav a {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.55rem 0.95rem;
+
+  min-height: 2.65rem;
+
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+
+  background: transparent;
+  color: var(--text);
+
+  font-weight: 750;
+  text-decoration: none;
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.section-nav a:hover,
+.section-nav a:focus-visible,
+.section-nav a.active {
+  background: var(--accent-soft);
+
+  border-color: var(--field-border);
+
+  color: var(--accent);
+}
+
+/* Customer navigacija poravnata sa sadrzajem stranice. */
+
+.customer-subnav-shell {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(1080px - 2 * var(--gutter));
+  margin: 1.25rem auto 0;
+}
+
+.customer-subnav-shell .panel {
+  margin-top: 0;
+}
+
+.customer-subnav-shell + .page-shell {
+  padding-top: 0.5rem;
+}
+
+/* ===== STANDARDIZIRANE SIRINE I KARTICE ===== */
+
+.page-shell {
+  width: 100%;
+  max-width: 1080px;
+  padding: var(--gutter);
+}
+
+.hero,
+.panel,
+.meal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  padding: clamp(1.1rem, 3vw, 1.65rem);
+  margin-top: 1rem;
+}
+
+.panel > h1:first-child {
+  margin-top: 0;
+}
+
+.panel > .meal-card {
+  margin-top: 1rem;
+}
+
+.panel > .meal-card + .meal-card {
+  margin-top: 1rem;
+}
+
+.meal-card {
+  padding: clamp(1rem, 2.5vw, 1.35rem);
+  min-width: 0;
+}
+
+.meal-card > :last-child {
+  margin-bottom: 0;
+}
+
+.card-grid {
+  gap: 1.15rem;
+}
+
+.card-grid .meal-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-grid .meal-card > button:last-child {
+  margin-top: auto;
+}
+
+.hero {
+  padding: clamp(1.3rem, 4vw, 2.5rem);
+}
+
+/* ===== TEKSTOVI I PRAZNA STANJA ===== */
+
+.eyebrow {
+  color: var(--muted);
+}
+
+.status,
+.muted,
+.meal-meta,
+.form-footer,
+.page-message,
+.pagination span {
+  color: var(--muted);
+}
+
+.form-footer a,
+.hero a {
+  color: var(--accent);
+}
+
+.empty-state {
+  padding: 1rem 1.15rem;
+  margin: 1rem 0;
+
+  border: 1px dashed var(--field-border);
+  border-radius: 0.8rem;
+
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* ===== FORME ===== */
+
+.form-grid {
+  gap: 1.15rem;
+}
+
+.form-grid .field {
+  min-width: 0;
+}
+
+form:not(.form-grid) > label:not(.check-field),
+.split > label:not(.check-field),
+.split > .calendar-field label,
+.toolbar > label:not(.check-field) {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  font-weight: 700;
+}
+
+/* ===== DVA STUPCA ===== */
+
+form:not(.form-grid) > label:not(.check-field) {
+  margin-top: 1rem;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.15rem;
+  margin: 1.15rem 0;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.split > label.check-field {
+  align-self: end;
+  min-height: 3rem;
+}
+
+/* ===== TOOLBAR I AKCIJE ===== */
+
+.toolbar {
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.list-filters {
+  gap: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* ===== INPUTI ===== */
+
+input:not([type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid var(--field-border);
+  border-radius: 0.65rem;
+
+  padding: 0.7rem 0.8rem;
+
+  background: var(--surface);
+  color: var(--text);
+}
+
+textarea {
+  display: block;
+  min-height: 6.5rem;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+input[type="file"] {
+  max-width: 100%;
+}
+
+/* ===== CHECKBOXOVI ===== */
+
+input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+
+  margin: 0;
+
+  flex: 0 0 auto;
+
+  accent-color: var(--primary);
+
+  cursor: pointer;
+}
+
+label.check-field {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+
+  background: var(--surface-alt);
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+/* ===== SASTOJCI I ALERGENI ===== */
+
+.multi-choice {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--field-border);
+  background: var(--surface);
+}
+
+.multi-choice-item {
+  background: var(--surface);
+  border-color: var(--field-border);
+
+  color: var(--text);
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.multi-choice-item:hover {
+  border-color: var(--accent);
+}
+
+.multi-choice-item.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--selected-text);
+}
+
+.multi-choice-item input {
+  accent-color: var(--accent);
+}
+
+/* ===== KOŠARICA ===== */
+
+.quantity-input {
+  max-width: 6rem;
+}
+
+/* ===== KALENDAR ===== */
+
+.calendar-picker {
+  background: var(--surface);
+  border-color: var(--field-border);
+  color: var(--accent);
+}
+
+.calendar-picker:focus-within {
+  outline-color: var(--focus);
+}
+
+.calendar-field {
+  align-items: end;
+}
+
+.calendar-field > label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ===== GUMBI ===== */
+
+button {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+/* Sekundarni gumb. */
+
+button.secondary {
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+/* Opasna akcija. */
+
+button.danger {
+  background: #a32121;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] button.danger {
+  background: #b6434b;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #821919;
+}
+
+:root[data-theme="dark"] button.danger:hover:not(:disabled) {
+  background: #99343e;
+}
+
+/* Otvori termin. */
+
+button.slot-action-open {
+  background: var(--surface);
+  color: var(--success-text);
+  border: 1px solid var(--success-text);
+}
+
+button.slot-action-open:hover:not(:disabled) {
+  background: var(--success-bg);
+}
+
+/* Zatvori termin. */
+
+button.slot-action-close {
+  background: var(--surface);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-text);
+}
+
+button.slot-action-close:hover:not(:disabled) {
+  background: var(--error-bg);
+}
+
+button.slot-action-open,
+button.slot-action-close {
+  border-width: 2px;
+}
+
+/* ===== TABLICE ===== */
+
+.table-wrap {
+  max-width: 100%;
+
+  margin-top: 1rem;
+
+  overflow-x: auto;
+
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  width: 100%;
+
+  min-width: 620px;
+
+  border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+  padding: 0.8rem 0.85rem;
+
+  border-bottom: 1px solid var(--border);
+
+  text-align: left;
+  vertical-align: middle;
+
+  overflow-wrap: anywhere;
+}
+
+.table-wrap th {
+  background: var(--surface-alt);
+
+  color: var(--text);
+
+  font-size: 0.9rem;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+.table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-wrap tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+.table-wrap td .actions,
+.table-wrap td .toolbar {
+  flex-wrap: nowrap;
+}
+
+.manager-orders-table table {
+  min-width: 1080px;
+}
+
+.manager-orders-table th,
+.manager-orders-table td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* ===== ODABRANI OBROCI I TERMINI ===== */
+
+.meal-select-row,
+.slot-select-row {
+  cursor: pointer;
+}
+
+.meal-select-row--selected,
+.meal-select-row--selected:hover,
+.slot-select-row--selected,
+.slot-select-row--selected:hover {
+  background: var(--accent-soft) !important;
+}
+
+button.catalog-name {
+  width: auto;
+  max-width: 100%;
+
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.catalog-name:hover:not(:disabled),
+button.catalog-name[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--field-border);
+  color: var(--accent);
+}
+
+.meal-row-actions,
+.slot-actions {
+  align-items: center;
+}
+
+/* ===== KATALOG ===== */
+
+.catalog-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-row:last-child {
+  border-bottom: 0;
+}
+
+.catalog-add-row {
+  align-items: flex-end;
+}
+
+/* ===== SLIKE ===== */
+
+.meal-photo {
+  border-color: var(--border);
+  background: var(--surface-alt);
+}
+
+/* ===== OBAVIJESTI, POGRESKE I STATUSI ===== */
+
+.error {
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-color: var(--error-border);
+}
+
+.success {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.order-status {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.order-status--success {
+  color: var(--success-text);
+  background: var(--success-bg);
+}
+
+.order-status--danger {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+}
+
+/* ===== TOAST PORUKE ===== */
+
+.toast--success {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.toast--error {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.toast--info {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--field-border);
+}
+
+/* Toast se prikazuje pri dnu kako ne bi prekrivao header. */
+
+.toast-container {
+  top: auto;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* ===== IKONA ZA LOZINKU ===== */
+
+button.password-toggle {
+  color: var(--muted);
+  background: transparent;
+}
+
+button.password-toggle:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+button.password-toggle:focus-visible {
+  outline-color: var(--focus);
+}
+
+/* ===== PROGRESS ===== */
+
+progress {
+  max-width: 100%;
+  accent-color: var(--accent);
+}
+
+/* ===== TABLET ===== */
+
+@media (max-width: 820px) {
+  .split {
+    gap: 0.9rem;
+  }
+
+  .table-wrap table {
+    min-width: 580px;
+  }
+}
+
+/* ===== MOBITEL ===== */
+
+@media (max-width: 640px) {
+  .site-nav {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    padding: 0.9rem var(--gutter);
+  }
+
+  .nav-links {
+    justify-content: flex-start;
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .section-nav {
+    gap: 0.35rem;
+  }
+
+  .section-nav a {
+    flex: 1 1 auto;
+  }
+
+  .table-wrap table {
+    min-width: 560px;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar > label:not(.check-field) {
+    flex: 1 1 100%;
+  }
+
+  .pagination {
+    gap: 0.65rem;
+  }
+
+  .pagination button,
+  .toolbar button,
+  .actions button,
+  .table-wrap button,
+  button.catalog-name,
+  button.password-toggle,
+  button.theme-toggle {
+    width: auto;
+  }
+
+  .table-wrap .toolbar {
+    flex-wrap: nowrap;
+
+    align-items: center;
+  }
+}
+
+/* ===== SMANJENO KRETANJE ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .nav-indicator,
+  .nav-links a,
+  .section-nav a,
+  .multi-choice-item,
+  .slot-select-row,
+  .meal-select-row {
+    transition: none;
+  }
+}
+
+/* ===== ZAVRSNE SITNE DORADE ===== */
+
+/* Ne mijenjamo nevidljivi input preko ikone kalendara. */
+
+.calendar-picker input {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Ujednacen gumb za odabir datoteke. */
+
+input[type="file"]::file-selector-button {
+  margin-right: 0.8rem;
+  padding: 0.4rem 0.7rem;
+
+  border: 1px solid var(--field-border);
+  border-radius: 0.5rem;
+
+  background: var(--surface-alt);
+
+  color: var(--text);
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+/* ============================================================
+   MEALSYNC v9 — ZAVRSNE CILJANE UI/UX DORADE
+   ============================================================ */
+
+
+/* ============================================================
+   1. GLAVNA NAVIGACIJA
+   ============================================================ */
+
+/*
+  Razmak između MealSync i ikone teme jednak je
+  lijevom unutarnjem razmaku glavne navigacije.
+*/
+
+.nav-brand-group {
+  gap: var(--gutter);
+}
+
+/*
+  Odjava je zaseban gumb i nema vlastitu
+  animiranu navigacijsku trakicu.
+*/
+
+.nav-links button.nav-button {
+  border: 1px solid var(--nav-text);
+
+  color: var(--nav-text);
+  background: transparent;
+
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+
+.nav-links button.nav-button:hover:not(:disabled),
+.nav-links button.nav-button:focus-visible {
+  color: var(--nav-bg);
+  background: var(--nav-text);
+}
+
+.nav-links button.nav-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+
+/* ============================================================
+   2. JELOVNIK — POLJA I RAZMACI
+   ============================================================ */
+
+.menu-panel > label:not(.check-field) {
+  display: grid;
+
+  gap: 0.4rem;
+  margin-top: 1rem;
+
+  font-weight: 700;
+}
+
+.menu-panel > .check-field {
+  margin-top: 1rem;
+}
+
+.menu-panel > .status {
+  margin-top: 1rem;
+}
+
+.menu-panel > .toolbar {
+  align-items: flex-end;
+}
+
+
+/* ============================================================
+   3. JELOVNIK — KOMPAKTNIJE KARTICE OBROKA
+   ============================================================ */
+
+.menu-panel .card-grid .meal-card {
+  gap: 0.6rem;
+}
+
+.menu-panel .meal-card > h2,
+.menu-panel .meal-card > p,
+.menu-panel .meal-card > .meal-photo {
+  margin: 0;
+}
+
+.menu-panel .meal-card > h2 {
+  line-height: 1.3;
+}
+
+.menu-panel .meal-card > .meal-photo {
+  height: 165px;
+  margin: 0.15rem 0;
+}
+
+
+/* ============================================================
+   4. OBAVIJESTI — STATUSI I META PODACI
+   ============================================================ */
+
+.notification-heading,
+.notification-meta {
+  display: flex;
+
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 0.8rem;
+}
+
+.notification-new {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.notification-meta {
+  margin-top: 0.75rem;
+  gap: 1.1rem;
+}
+
+.notification-meta time {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.notifications-panel > .pagination {
+  margin-top: 1.5rem;
+}
+
+
+/* ============================================================
+   5. JEDINSTVENA PAGINACIJA
+   ============================================================ */
+
+.pagination > button {
+  color: var(--primary-text);
+  background: var(--primary);
+}
+
+.pagination > button:hover:not(:disabled) {
+  color: var(--primary-text);
+  background: var(--primary-hover);
+}
+
+
+/* ============================================================
+   6. MANAGER MEALS — AKTIVNO CHECKBOX
+   ============================================================ */
+
+.split > label.check-field {
+  align-self: end;
+  min-height: 3rem;
+}
+
+
+/* ============================================================
+   7. PORAVNANJE GUMBA U FORMAMA
+   ============================================================ */
+
+.catalog-add-row,
+.dashboard-filters,
+.toolbar.list-filters {
+  align-items: flex-end;
+}
+
+
+/* ============================================================
+   8. MANAGER SLOTS — CHECKBOX I GUMBI
+   ============================================================ */
+
+.slot-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 1rem;
+  margin: 1rem 0 1.2rem;
+}
+
+.slot-form-actions > .check-field {
+  margin: 0;
+}
+
+
+/*
+  Malo deblji zeleni/crveni okvir
+  bez promjene postojeceg sustava boja.
+*/
+
+button.slot-action-open,
+button.slot-action-close {
+  border-width: 2px;
+}
+
+
+/* ============================================================
+   9. MANAGER ORDERS — FILTRI
+   ============================================================ */
+
+.manager-orders-filters {
+  display: grid;
+
+  grid-template-columns: repeat(
+    4,
+    minmax(0, 1fr)
+  );
+
+  gap: 1rem;
+}
+
+.manager-orders-filters > label {
+  min-width: 0;
+}
+
+.manager-orders-filters > label:last-child {
+  grid-column: 1 / -1;
+}
+
+
+/* ============================================================
+   10. MANAGER ORDERS — TABLICA
+   ============================================================ */
+
+.manager-orders-table table {
+  min-width: 1080px;
+}
+
+.manager-orders-table th,
+.manager-orders-table td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+
+/*
+  Brojevi narudzbi, broj porcija i status
+  ne smiju se lomiti unutar rijeci/broja.
+*/
+
+.manager-orders-table td:nth-child(1),
+.manager-orders-table td:nth-child(6),
+.manager-orders-table td:nth-child(7) {
+  white-space: nowrap;
+}
+
+
+/*
+  Korisnik, kreiranje i preuzimanje
+  zadrzavaju mogucnost urednog prikaza
+  u dva retka.
+*/
+
+.manager-orders-table td:nth-child(2) {
+  min-width: 12rem;
+}
+
+.manager-orders-table td:nth-child(3),
+.manager-orders-table td:nth-child(4) {
+  min-width: 8rem;
+}
+
+.manager-orders-table td:nth-child(5) {
+  min-width: 12rem;
+}
+
+.manager-orders-table .order-status {
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   11. DASHBOARD — RAZMACI
+   ============================================================ */
+
+.dashboard-refresh {
+  margin: 0.35rem 0 1.3rem;
+}
+
+.capacity-stats {
+  display: grid;
+
+  gap: 0.45rem;
+
+  margin-top: 0.8rem;
+}
+
+.capacity-stats p {
+  margin: 0;
+}
+
+.capacity-card h2 {
+  margin-bottom: 0.25rem;
+}
+
+
+/* ============================================================
+   12. KOSARICA — STANDARDIZIRANI REDCI OBROKA
+   ============================================================ */
+
+.cart-lines {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+}
+
+.cart-line {
+  display: grid;
+
+  grid-template-columns:
+    4.5rem
+    minmax(0, 1fr)
+    6.5rem
+    auto;
+
+  align-items: center;
+
+  gap: 1rem;
+
+  padding: 0.85rem;
+
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+
+  background: var(--surface-alt);
+}
+
+.cart-thumbnail {
+  display: block;
+
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+
+  background: var(--surface);
+}
+
+.cart-thumbnail--empty {
+  display: grid;
+  place-items: center;
+
+  font-size: 1.75rem;
+}
+
+.cart-line-name {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.cart-quantity {
+  display: grid;
+
+  gap: 0.3rem;
+  font-weight: 700;
+}
+
+.cart-quantity > .quantity-input {
+  width: 100%;
+}
+
+.cart-remove {
+  justify-self: end;
+}
+
+.cart-total {
+  margin: 1rem 0 1.25rem;
+}
+
+.cart-refresh {
+  margin-top: 0.8rem;
+  margin-bottom: 0.7rem;
+}
+
+.cart-confirm {
+  margin-top: 0.6rem;
+}
+
+
+/* ============================================================
+   13. KUHINJSKI RED — OSVJEZI
+   ============================================================ */
+
+.kitchen-refresh {
+  margin: 0.2rem 0 0.8rem;
+}
+
+
+/* ============================================================
+   14. SKROLANJE
+   ============================================================ */
+
+/*
+  Ne animiramo automatske promjene skrolanja
+  uzrokovane promjenama visine dokumenta.
+*/
+
+html {
+  scroll-behavior: auto;
+}
+
+
+/* ============================================================
+   15. TABLET
+   ============================================================ */
+
+@media (max-width: 820px) {
+
+  .manager-orders-filters {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .manager-orders-filters > label:last-child {
+    grid-column: auto;
+  }
+
+}
+
+
+/* ============================================================
+   16. MOBITEL
+   ============================================================ */
+
+@media (max-width: 640px) {
+
+  .manager-orders-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-add-row,
+  .dashboard-filters,
+  .toolbar.list-filters {
+    align-items: stretch;
+  }
+
+  .cart-line {
+    grid-template-columns:
+      3.75rem
+      minmax(0, 1fr);
+
+    gap: 0.8rem;
+  }
+
+  .cart-thumbnail {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .cart-quantity {
+    grid-column: 1 / 2;
+  }
+
+  .cart-remove {
+    grid-column: 2 / 3;
+
+    justify-self: start;
+  }
+
+}
+
+
+/* ============================================================
+   17. PRISTUPACNOST — SMANJENE ANIMACIJE
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .nav-links button.nav-button {
+    transition: none;
+  }
+
+}
+
+/* ============================================================
+   1. Standardizirani razdjelnici
+   2. Poravnanje kolicine u kosarici
+   3. Mobilna paginacija
+   4. Hamburger navigacija
+   5. Responzivnost i pristupacnost
+   ============================================================ */
+
+
+/* ============================================================
+   1. STANDARDIZIRANI HORIZONTALNI RAZDJELNICI
+   ============================================================ */
+
+.section-divider {
+  display: block;
+
+  width: calc(100% - 1.5rem);
+  max-width: 100%;
+
+  height: 0;
+  margin: 1.85rem auto;
+  padding: 0;
+
+  border: 0;
+  border-top: 3px solid var(--field-border);
+  border-radius: 999px;
+}
+
+
+/* ============================================================
+   2. KOSARICA — KOLICINA LIJEVO OD BROJACA
+   ============================================================ */
+
+/*
+  Sirine:
+  - minijatura
+  - naziv obroka
+  - kolicina + brojac
+  - gumb ukloni
+*/
+
+.cart-line {
+  grid-template-columns:
+    4.5rem
+    minmax(0, 1fr)
+    auto
+    auto;
+}
+
+
+/*
+  Tekst Kolicina i brojac sada su
+  jedan pored drugoga.
+*/
+
+.cart-quantity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  white-space: nowrap;
+}
+
+
+/*
+  Brojac ima stabilnu sirinu.
+*/
+
+.cart-quantity > input.quantity-input {
+  width: 5.5rem;
+  flex: 0 0 5.5rem;
+}
+
+
+/* ============================================================
+   3. HAMBURGER — DESKTOP STANJE
+   ============================================================ */
+
+/*
+  Hamburger i dodatne mobilne poveznice
+  nisu vidljivi na desktopu.
+*/
+
+button.hamburger-toggle,
+.mobile-role-links {
+  display: none;
+}
+
+
+/* ============================================================
+   4. MOBILNI BREAKPOINT — 650 px
+   ============================================================ */
+
+@media (max-width: 650px) {
+
+  :root {
+    --mobile-header-height: 4.5rem;
+  }
+
+
+  /* ==========================================================
+     4.1. GLAVNI HEADER
+     ========================================================== */
+
+  .site-nav {
+    position: sticky;
+
+    top: 0;
+    z-index: 1000;
+    display: grid;
+
+    grid-template-columns:
+      2.75rem
+      minmax(0, 1fr)
+      2.75rem;
+
+    align-items: center;
+
+    gap: 0.6rem;
+    width: 100%;
+    height: var(--mobile-header-height);
+    padding: 0 var(--gutter);
+  }
+
+
+  /*
+    Na mobitelu iz postojece nav-brand-group
+    koristimo pojedinacne elemente u gridu.
+  */
+
+  .nav-brand-group {
+    display: contents;
+  }
+
+
+  /*
+    MealSync je u sredini.
+  */
+
+  .site-nav .brand {
+    grid-column: 2;
+    justify-self: center;
+    position: relative;
+    z-index: 2;
+  }
+
+
+  /*
+    Light/dark toggle je desno.
+  */
+
+  .site-nav button.theme-toggle {
+    grid-column: 3;
+    justify-self: end;
+    position: relative;
+    z-index: 2;
+
+    width: 2.5rem;
+    height: 2.5rem;
+
+    flex: none;
+  }
+
+
+  /* ==========================================================
+     4.2. HAMBURGER GUMB
+     ========================================================== */
+
+  .site-nav button.hamburger-toggle {
+    display: inline-grid;
+    grid-column: 1;
+    place-items: center;
+    justify-self: start;
+    position: relative;
+    z-index: 2;
+
+    width: 2.75rem;
+    height: 2.75rem;
+
+    padding: 0.5rem;
+
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 0.7rem;
+
+    background: transparent;
+    color: var(--nav-text);
+  }
+
+
+  .site-nav button.hamburger-toggle:hover,
+  .site-nav button.hamburger-toggle:focus-visible {
+    background: rgb(255 255 255 / 14%);
+  }
+
+
+  /* ==========================================================
+     4.3. IKONA S TRI CRTE
+     ========================================================== */
+
+  .hamburger-icon {
+    display: block;
+
+    position: relative;
+
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+
+  .hamburger-icon > span {
+    position: absolute;
+
+    top: calc(50% - 1px);
+    left: 0;
+    width: 100%;
+    height: 2px;
+
+    border-radius: 1px;
+
+    background: currentColor;
+
+    transition:
+      transform 230ms ease,
+      opacity 150ms ease;
+  }
+
+
+  /*
+    Prva i treca crta odmicu se
+    od srednje crte.
+  */
+
+  .hamburger-icon > span:nth-child(1) {
+    transform: translateY(-7px);
+  }
+
+
+  .hamburger-icon > span:nth-child(3) {
+    transform: translateY(7px);
+  }
+
+
+  /* ==========================================================
+     4.4. ANIMACIJA HAMBURGER -> X
+     ========================================================== */
+
+  .hamburger-toggle[aria-expanded="true"]
+  .hamburger-icon > span:nth-child(1) {
+    transform: rotate(45deg);
+  }
+
+
+  .hamburger-toggle[aria-expanded="true"]
+  .hamburger-icon > span:nth-child(2) {
+    opacity: 0;
+
+    transform: scaleX(0);
+  }
+
+
+  .hamburger-toggle[aria-expanded="true"]
+  .hamburger-icon > span:nth-child(3) {
+    transform: rotate(-45deg);
+  }
+
+
+  /* ==========================================================
+     4.5. MOBILNI IZBORNIK PREKO CIJELE STRANICE
+     ========================================================== */
+
+  /*
+    Izbornik zauzima cijeli vidljivi prostor
+    ispod glavnog headera.
+
+    Koristi istu tamnoplavu boju
+    kao i postojeci header.
+  */
+
+  .site-nav .nav-links {
+    position: fixed;
+
+    top: var(--mobile-header-height);
+
+    left: 0;
+    right: 0;
+
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+
+    gap: 0.45rem;
+
+    height: calc(
+      100vh - var(--mobile-header-height)
+    );
+
+    height: calc(
+      100dvh - var(--mobile-header-height)
+    );
+
+    min-width: 0;
+
+    padding:
+      1.3rem
+      var(--gutter)
+      2.5rem;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    background: var(--nav-bg);
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    /*
+      Pocetno stanje:
+      izbornik je potpuno skriven slijeva.
+    */
+
+    clip-path: inset(0 100% 0 0);
+
+    transition:
+      clip-path 300ms ease,
+      visibility 0s linear 300ms;
+  }
+
+
+  /* ==========================================================
+     4.6. OTVORENI MOBILNI IZBORNIK
+     ========================================================== */
+
+  .site-nav .nav-links--open {
+    visibility: visible;
+
+    pointer-events: auto;
+
+    /*
+      Izbornik se postupno otkriva
+      slijeva nadesno.
+    */
+
+    clip-path: inset(0 0 0 0);
+
+    transition:
+      clip-path 300ms ease,
+      visibility 0s;
+  }
+
+
+  /* ==========================================================
+     4.7. STAVKE MOBILNE NAVIGACIJE
+     ========================================================== */
+
+  .site-nav .nav-links > a,
+  .site-nav .nav-links > button.nav-button,
+  .site-nav .mobile-role-links > a {
+    display: flex;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.95rem;
+
+    text-align: left;
+    font-size: 1rem;
+  }
+
+
+  /*
+    Aktivna stavka dobiva jasno
+    istaknutu pozadinu.
+  */
+
+  .site-nav .nav-links a.active,
+  .site-nav .mobile-role-links a.active {
+    color: var(--nav-active);
+    background: rgb(255 255 255 / 10%);
+  }
+
+
+  /*
+    Odjava ostaje zaseban gumb.
+  */
+
+  .site-nav .nav-links > button.nav-button {
+    margin-top: 0.55rem;
+    justify-content: center;
+  }
+
+
+  /* ==========================================================
+     4.8. MANAGER / CUSTOMER PODNAVIGACIJA
+     ========================================================== */
+
+  .site-nav .mobile-role-links {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.35rem;
+    width: 100%;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(255 255 255 / 25%);
+  }
+
+
+  .mobile-nav-heading {
+    margin: 0.1rem 0 0.45rem;
+
+    color: var(--nav-active);
+
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+
+  /* ==========================================================
+     4.9. SKRIVANJE DUPLICIRANIH NAVIGACIJA
+     ========================================================== */
+
+  /*
+    Desktop animirana trakica nije
+    potrebna unutar mobilnog izbornika.
+
+    Desktop funkcionalnost ostaje netaknuta.
+  */
+
+  .site-nav .nav-indicator {
+    display: none;
+  }
+
+
+  /*
+    Manager i Customer sekundarne navigacije
+    sada su ukljucene u hamburger izbornik.
+  */
+
+  .page-shell > .section-nav,
+  .customer-subnav-shell {
+    display: none;
+  }
+
+
+  /* ==========================================================
+     5. MOBILNA PAGINACIJA
+     ========================================================== */
+
+  .pagination {
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    justify-items: stretch;
+
+    gap: 0.75rem;
+  }
+
+
+  /*
+    PRETHODNA — prvi stupac, prvi red.
+  */
+
+  .pagination > button:first-of-type {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+
+  /*
+    SLJEDECA — drugi stupac, prvi red.
+  */
+
+  .pagination > button:last-of-type {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+
+  /*
+    STRANICA / UKUPNO — cijeli drugi red.
+  */
+
+  .pagination > span {
+    grid-row: 2;
+    grid-column: 1 / -1;
+
+    text-align: center;
+  }
+
+
+  /*
+    Oba gumba imaju jednaku sirinu.
+  */
+
+  .pagination > button {
+    width: 100%;
+  }
+
+
+  /* ==========================================================
+     6. KOSARICA — MOBILNI RASPORED
+     ========================================================== */
+
+  /*
+    Na manjim zaslonima stavke se
+    mogu prelamati bez horizontalnog
+    prelijevanja iz kartice.
+  */
+
+  .cart-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+
+  .cart-line-name {
+    flex: 1 1 calc(100% - 4.55rem);
+  }
+
+
+  /*
+    Kolicina i brojac uvijek ostaju
+    jedan pokraj drugoga.
+  */
+
+  .cart-quantity {
+    gap: 0.8rem;
+    flex: 0 0 auto;
+  }
+
+
+  .cart-remove {
+    flex: 0 0 auto;
+  }
+
+}
+
+
+/* ============================================================
+   7. SMANJENO KRETANJE — PRISTUPACNOST
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hamburger-icon > span,
+  .site-nav .nav-links,
+  .site-nav .nav-links--open {
+    transition: none;
+  }
+
 }

@@ -47,7 +47,7 @@ model Meal {
   availablePortions Int
   active Boolean @default(true)
   archivedAt DateTime?
-  imageData Bytes?
+  imageFileName String? @db.VarChar(64)
   imageUpdatedAt DateTime?
   ingredients MealIngredient[]
   allergens MealAllergen[]

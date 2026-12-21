@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { clearAuthError, signUp } from "../features/auth/authSlice";
 import { ROLE_HOME_PATH } from "../features/auth/types";
+import PasswordInput from "../components/PasswordInput";
 
 export default function RegisterPage() {
   const dispatch = useAppDispatch();
@@ -54,33 +55,24 @@ export default function RegisterPage() {
             <input
               type="email"
               autoComplete="email"
+              maxLength={254}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
           </label>
-          <label className="field">
-            Lozinka
-            <input
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
-          <label className="field">
-            Ponovite lozinku
-            <input
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-            />
-          </label>
+          <PasswordInput
+            label="Lozinka"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+          />
+          <PasswordInput
+            label="Ponovite lozinku"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            autoComplete="new-password"
+          />
           {(validationError || error) && (
             <p className="error" role="alert">
               {validationError || error}

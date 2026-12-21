@@ -4,7 +4,7 @@ import { useAppSelector } from "../app/hooks";
 import { statusLabel, statusBadgeClass } from "../lib/order-status";
 import { formatDateHr, parseDateHr, formatDateTimeHr } from "../lib/date-format";
 import CalendarPicker from "../components/CalendarPicker";
-import type { OrderStatus, PickupSlot, Role } from "../types";
+import type { OrderStatus, PickupSlot } from "../types";
 
 type Summary = {
   count: number;
@@ -18,10 +18,9 @@ type SlotSummary = Pick<
   free: number;
 };
 
-type Dashboard = {
-  role: Role;
-
-  scope: "OWN" | "ALL";
+type ManagerDashboard = {
+  role: "MANAGER";
+  scope: "ALL";
 
   capacity: {
     total: number;
@@ -41,6 +40,21 @@ type Dashboard = {
   };
 };
 
+type KitchenDashboard = {
+  role: "KITCHEN";
+  scope: "OPERATIONS";
+
+  operational: {
+    confirmed: Summary;
+    preparing: Summary;
+    ready: Summary;
+    activePortions: number;
+    slots: SlotSummary[];
+  };
+};
+
+type Dashboard = ManagerDashboard | KitchenDashboard;
+
 const labels: {
   status: OrderStatus;
   title: string;
@@ -58,7 +72,16 @@ export default function DashboardPage() {
 
   const revision = useAppSelector((state) => state.realtime.orderRevision);
 
-  const [data, setData] = useState<Dashboard | null>(null);
+    const [response, setResponse] = useState<{
+    userId?: string;
+    value: Dashboard;
+  } | null>(null);
+
+  const data =
+    response && response.userId === userId
+      ? response.value
+      : null;
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0);
@@ -101,7 +124,6 @@ export default function DashboardPage() {
     const controller = new AbortController();
 
     setLoading(true);
-    setData(null);
     setError("");
 
     void api<Dashboard>(
@@ -112,7 +134,10 @@ export default function DashboardPage() {
     )
       .then((result) => {
         if (!controller.signal.aborted) {
-          setData(result);
+          setResponse({
+            userId,
+            value: result,
+          });
         }
       })
       .catch((caught) => {
@@ -144,7 +169,7 @@ export default function DashboardPage() {
           </p>
         )}
 
-        <form onSubmit={applyFilter} className="toolbar">
+        <form onSubmit={applyFilter} className="toolbar dashboard-filters">
           <label>
             Razdoblje
             <select
@@ -212,14 +237,20 @@ export default function DashboardPage() {
         </form>
 
         <p>
-          {data?.scope === "OWN"
-            ? "Moje narudžbe i dostupni budući termini."
-            : "Pregled svih narudžbi i budućih termina."}
+          {data?.scope === "OPERATIONS"
+            ? "Operativni pregled aktivnih narudžbi i termina za kuhinju."
+            : "Managerski pregled kapaciteta, narudžbi i nepreuzetih porcija."}
         </p>
 
-        <button type="button" onClick={() => setRefresh((x) => x + 1)}>
+        <button
+          className="dashboard-refresh"
+          type="button"
+          onClick={() => setRefresh((x) => x + 1)}
+        >
           Osvježi pregled
         </button>
+
+        <hr className="section-divider" />
 
         {loading && <p>Učitavanje…</p>}
 
@@ -229,30 +260,108 @@ export default function DashboardPage() {
           </p>
         )}
 
-        {data && (
+        {data?.scope === "OPERATIONS" && (
           <>
             <div className="card-grid">
               <article className="meal-card">
+                <h2>Potvrđene narudžbe</h2>
+
+                <p>
+                  <strong>{data.operational.confirmed.count}</strong>
+                  {" narudžbi"}
+                </p>
+
+                <p>{data.operational.confirmed.portions} porcija</p>
+              </article>
+
+              <article className="meal-card">
+                <h2>U pripremi</h2>
+
+                <p>
+                  <strong>{data.operational.preparing.count}</strong>
+                  {" narudžbi"}
+                </p>
+
+                <p>{data.operational.preparing.portions} porcija</p>
+              </article>
+
+              <article className="meal-card">
+                <h2>Spremno za preuzimanje</h2>
+
+                <p>
+                  <strong>{data.operational.ready.count}</strong>
+                  {" narudžbi"}
+                </p>
+
+                <p>{data.operational.ready.portions} porcija</p>
+              </article>
+            </div>
+
+            <section className="panel">
+              <h2>Sljedeći aktivni termini</h2>
+
+              {data.operational.slots.length === 0 ? (
+                <p>Nema aktivnih termina u odabranom razdoblju.</p>
+              ) : (
+                <div
+                  className="table-wrap"
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Aktivni termini"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Termin</th>
+                        <th>Rezervacije</th>
+                        <th>Kapacitet</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {data.operational.slots.map((slot) => (
+                        <tr key={slot.id}>
+                          <td>{formatDateTimeHr(slot.startAt)}</td>
+
+                          <td>{slot.reservedOrders}</td>
+
+                          <td>{slot.capacity}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+        {data?.scope === "ALL" && (
+          <>
+            <div className="card-grid">
+              <article className="meal-card capacity-card">
                 <h2>
                   {applied
                     ? "Kapacitet termina u odabranom razdoblju"
                     : "Kapacitet budućih otvorenih termina"}
                 </h2>
 
-                <p>
-                  Ukupno mjesta:
-                  <strong> {data.capacity.total}</strong>
-                </p>
+                <div className="capacity-stats">
+                  <p>
+                    Ukupno mjesta:
+                    <strong> {data.capacity.total}</strong>
+                  </p>
 
-                <p>
-                  Rezervirano:
-                  <strong> {data.capacity.reserved}</strong>
-                </p>
+                  <p>
+                    Rezervirano:
+                    <strong> {data.capacity.reserved}</strong>
+                  </p>
 
-                <p>
-                  Slobodno:
-                  <strong> {data.capacity.free}</strong>
-                </p>
+                  <p>
+                    Slobodno:
+                    <strong> {data.capacity.free}</strong>
+                  </p>
+                </div>
               </article>
 
               <article className="meal-card">
@@ -279,7 +388,12 @@ export default function DashboardPage() {
             <section className="panel">
               <h2>Pregled narudžbi (ukupno)</h2>
 
-              <div className="table-wrap">
+              <div
+                className="table-wrap"
+                role="region"
+                tabIndex={0}
+                aria-label="Pregled statusa narudžbi"
+              >
                 <table>
                   <thead>
                     <tr>
@@ -316,7 +430,12 @@ export default function DashboardPage() {
               {data.slots.length === 0 ? (
                 <p>Nema budućih termina.</p>
               ) : (
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Pregled termina"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -343,7 +462,7 @@ export default function DashboardPage() {
                             />
                           </td>
 
-                          <td>{slot.open ? slot.free : 0}</td>
+                          <td>{slot.free}</td>
                         </tr>
                       ))}
                     </tbody>

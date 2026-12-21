@@ -46,6 +46,9 @@ export default function ProfilePage() {
             Član od: {formatDateTimeHr(user.createdAt).split(" ")[0]}
           </p>
         )}
+
+        <hr className="section-divider" />
+
         <form className="form-grid" onSubmit={(event) => void submit(event)}>
           <label className="field">
             Ime i prezime
@@ -63,6 +66,7 @@ export default function ProfilePage() {
             <input
               type="email"
               autoComplete="email"
+              maxLength={254}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}

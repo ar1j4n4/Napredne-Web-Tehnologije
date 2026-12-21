@@ -1,5 +1,6 @@
 // Postojeći F1/manager tipovi ostaju kompatibilni s javnim jelovnikom i manager UI-jem.
 export type Role = "CUSTOMER" | "KITCHEN" | "MANAGER";
+
 export type User = {
   id: string;
   name: string;
@@ -9,6 +10,7 @@ export type User = {
 };
 
 export type RefItem = { id: string; name: string };
+
 export type Meal = {
   id: string;
   name: string;
@@ -25,7 +27,22 @@ export type Meal = {
   imageUrl?: string | null;
 };
 
-export type MenuResponse = { date: string; items: Meal[] };
+export type PaginationMeta = {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+};
+
+export type PaginatedResponse<T> = {
+  items: T[];
+  meta: PaginationMeta;
+};
+
+export type MenuResponse = PaginatedResponse<Meal> & {
+  date: string;
+};
+
 export type PickupSlot = {
   id: string;
   startAt: string;
@@ -39,6 +56,7 @@ export type PickupSlot = {
 };
 
 export type OrderStatus = "CONFIRMED" | "PREPARING" | "READY" | "PICKED_UP" | "CANCELLED" | "NO_SHOW";
+
 export type OrderItem = {
   id: string;
   mealId: string;

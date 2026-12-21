@@ -1,0 +1,13 @@
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+COPY client/package.json client/package.json
+COPY server/package.json server/package.json
+RUN npm ci
+COPY client ./client
+# No public URL is baked in: client resolves window.location.origin at runtime.
+RUN npm run build -w client
+
+FROM caddy:2.9-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/client/dist /srv

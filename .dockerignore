@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+.env.production
+.e2e-fixture.json
+playwright-report
+test-results
+*.zip
+*.log
+server/uploads

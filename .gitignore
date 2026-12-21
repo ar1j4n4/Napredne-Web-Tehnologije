@@ -14,3 +14,5 @@ server/uploads/
 .e2e-fixture.json
 test-results/
 playwright-report/
+
+!deploy/.env.production.example

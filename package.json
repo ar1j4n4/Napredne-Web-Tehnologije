@@ -18,11 +18,14 @@
     "prisma:deploy": "dotenv -e .env -- npm run prisma:deploy -w server",
     "prisma:seed": "dotenv -e .env -- npm run prisma:seed -w server",
     "test": "dotenv -e .env -- npm run test:integration -w server",
-    "test:unit": "dotenv -e .env -- npm run test:unit -w server"
+    "test:unit": "dotenv -e .env -- npm run test:unit -w server",
+    "test:e2e": "dotenv -e .env -- tsx e2e/run.ts"
   },
   "devDependencies": {
     "concurrently": "9.1.2",
-    "dotenv-cli": "8.0.0"
+    "dotenv-cli": "8.0.0",
+    "@playwright/test": "1.57.0",
+    "tsx": "4.19.3"
   },
   "engines": {
     "node": ">=22",

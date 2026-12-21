@@ -21,7 +21,7 @@ test("CUSTOMER → menu → cart → order → KITCHEN status → persisted CUST
     const customer=await c.newPage();
     await login(customer,"CUSTOMER");
     await customer.goto("/menu");
-    await customer.getByRole("textbox",{name:"Datum jelovnika"}).fill(hr(fixture.day));
+    await customer.getByRole("textbox",{name:"Datum jelovnika",exact:true}).fill(hr(fixture.day));
     await customer.getByRole("button",{name:"Učitaj jelovnik"}).click();
     const card=customer.locator(".meal-card").filter({has:customer.getByRole("heading",{name:fixture.mealName})});
     await expect(card).toBeVisible();
@@ -80,8 +80,8 @@ test("authorization, manager UI CRUD and responsive navigation/theme smoke",asyn
     await manager.getByRole("button",{name:"Dodaj obrok"}).click();
     await expect(manager.getByText(fixture.managerMealName).first()).toBeVisible();
     await manager.goto("/manager/slots");
-    await manager.getByRole("textbox",{name:"Početak"}).fill(hrTime(fixture.managerDay,"10:00"));
-    await manager.getByRole("textbox",{name:"Kraj"}).fill(hrTime(fixture.managerDay,"10:30"));
+    await manager.getByRole("textbox",{name:"Početak",exact:true}).fill(hrTime(fixture.managerDay,"10:00"));
+    await manager.getByRole("textbox",{name:"Kraj",exact:true}).fill(hrTime(fixture.managerDay,"10:30"));
     await manager.getByRole("button",{name:"Dodaj termin"}).click();
     await expect(manager.getByRole("status").filter({hasText:"spremljena"}).first()).toBeVisible();
     await manager.setViewportSize({width:390,height:844});

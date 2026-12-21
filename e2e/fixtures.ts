@@ -61,5 +61,8 @@ async function cleanup() {
   unlinkSync(file);
   console.info("E2E scoped cleanup complete.");
 }
+async function main() {
 try {if(mode==="setup")await setup();else if(mode==="cleanup")await cleanup();else throw new Error("usage: fixtures.ts setup|cleanup");}
 finally {await prisma.$disconnect();}
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
